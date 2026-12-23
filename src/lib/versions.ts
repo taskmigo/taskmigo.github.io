@@ -5,6 +5,8 @@ export interface DocsVersion {
   id: string;
   /** Product version that the pages describe. */
   product: string;
+  /** Branch or tag of the product repository that the API reference is read from. */
+  ref: string;
   /** Short label shown beside the version, such as "Pre-release". */
   note?: string;
 }
