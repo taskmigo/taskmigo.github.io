@@ -6,7 +6,7 @@ import { nitro } from 'nitro/vite';
 import { defineConfig, runnerImport } from 'vite';
 import { getPageImageUrl, siteUrl } from './src/lib/shared.ts';
 
-const { source, docsLlms } = (
+const { source, textFiles } = (
   await runnerImport<typeof import('./src/lib/source.ts')>('./src/lib/source.ts', {
     plugins: [fumadocsMdx()],
     resolve: { tsconfigPaths: true },
@@ -42,7 +42,7 @@ export default defineConfig({
     nitro({
       prerender: {
         // TanStack Start prerenders responses as text, which breaks images, and requests files with a trailing slash.
-        routes: [...pages.map((page) => getPageImageUrl(page).url), ...(await docsLlms.files())],
+        routes: [...pages.map((page) => getPageImageUrl(page).url), ...(await textFiles())],
       },
     }),
   ],
