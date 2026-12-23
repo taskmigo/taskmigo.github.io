@@ -1,0 +1,36 @@
+---
+title: Contribute
+description: Make a change to Taskmigo and open a pull request.
+---
+
+The [contribution guide](https://github.com/taskmigo/taskmigo/blob/next/CONTRIBUTING.md) in the repository has all the rules. This page is the short version.
+
+1. [Run Taskmigo from source](/docs/v0/developers/run-from-source).
+2. Create a branch from `next`, the default branch.
+3. Make one focused change with tests. If it changes what people see or can do, update the [product specification](https://github.com/taskmigo/taskmigo/blob/next/docs/index.md#product-specification) in the same pull request.
+4. Add one changelog entry with `mise exec -- pnpm run repo changelog new`.
+5. Run the checks for the part you changed.
+6. Open a pull request against `next` and fill in the template.
+
+## Checks
+
+Run them one at a time:
+
+```bash
+pnpm run format:check
+
+# Server. Needs Docker.
+(cd server && ./gradlew --no-daemon build)
+
+# Client. The second line needs Docker.
+(cd client && pnpm lint && pnpm typecheck)
+(cd client && pnpm test --coverage --project unit --project redis)
+```
+
+## Commits and titles
+
+Commits follow [Conventional Commits](https://www.conventionalcommits.org) and name the part they change, for example `fix(migration): reject installed versions newer than the build`. The title of the pull request is a plain sentence, such as "Verify Markdown files".
+
+## Improve this documentation
+
+This website has [its own repository](https://github.com/taskmigo/taskmigo.github.io). Every page has a link to its source in the **Open** menu below the title.

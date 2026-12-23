@@ -1,0 +1,184 @@
+---
+title: Install on Kubernetes
+description: Build the images, store the passwords, write the settings and install the chart.
+---
+
+Check the [requirements](/docs/v0/self-hosting) first. The commands below assume Bash and the namespace `taskmigo`.
+
+<Steps>
+<Step>
+
+### Build the images
+
+No release of v0 has been published, so build the images from source and push them to your registry. Replace `registry.example.com/taskmigo`.
+
+```bash
+git clone https://github.com/taskmigo/taskmigo.git
+cd taskmigo
+
+export TASKMIGO_BUILD_VERSION="$(cat VERSION)"
+export TASKMIGO_BUILD_REVISION="$(git rev-parse HEAD)"
+docker buildx bake --file .github/docker-bake.integration.hcl --load integration
+
+REGISTRY=registry.example.com/taskmigo
+for app in migration web worker client; do
+  docker tag "taskmigo-$app:integration" "$REGISTRY/taskmigo-$app:$TASKMIGO_BUILD_REVISION"
+  docker push "$REGISTRY/taskmigo-$app:$TASKMIGO_BUILD_REVISION"
+done
+```
+
+</Step>
+<Step>
+
+### Store the passwords
+
+```bash
+kubectl create namespace taskmigo
+kubectl -n taskmigo create secret generic taskmigo-secrets \
+  --from-literal=database-password='replace-me' \
+  --from-literal=system-user-password='replace-me' \
+  --from-literal=auth-client-secret='replace-me' \
+  --from-literal=auth-session-secret='replace-with-at-least-32-characters' \
+  --from-literal=redis-web-password='replace-me' \
+  --from-literal=redis-client-password='replace-me'
+```
+
+| Key | What it is |
+| --- | --- |
+| `database-password` | Password of the PostgreSQL user |
+| `system-user-password` | First password of the `system` account, which you sign in with |
+| `auth-client-secret` | Secret shared by the client and web applications. Choose any long random value |
+| `auth-session-secret` | Encrypts browser sessions. At least 32 characters |
+| `redis-web-password`, `redis-client-password` | Passwords of the two [Redis users](/docs/v0/self-hosting/redis#users-and-permissions) |
+
+For production, also create the key that signs sign-ins. All web pods share it:
+
+```bash
+openssl genpkey -algorithm RSA -pkeyopt rsa_keygen_bits:3072 \
+  | kubectl -n taskmigo create secret generic taskmigo-signing-key --from-file=oauth-signing-key=/dev/stdin
+```
+
+</Step>
+<Step>
+
+### Write the settings
+
+Save one of these as `values.yaml`. Replace the addresses, the registry and `REVISION`, which is the output of `git rev-parse HEAD`.
+
+<Tabs items={["Sandbox", "Production"]}>
+<Tab value="Sandbox">
+
+```yaml title="values.yaml"
+database:
+  url: jdbc:postgresql://postgresql.example.internal:5432/taskmigo
+  username: taskmigo
+
+redis:
+  mode: standalone
+  host: redis.example.internal
+  port: 6379
+
+migration:
+  image:
+    repository: registry.example.com/taskmigo/taskmigo-migration
+    tag: REVISION
+web:
+  image:
+    repository: registry.example.com/taskmigo/taskmigo-web
+    tag: REVISION
+  publicUrl: https://taskmigo.example
+worker:
+  image:
+    repository: registry.example.com/taskmigo/taskmigo-worker
+    tag: REVISION
+client:
+  image:
+    repository: registry.example.com/taskmigo/taskmigo-client
+    tag: REVISION
+  publicUrl: https://taskmigo.example
+  auth:
+    issuer: https://taskmigo.example
+    allowInsecureRequests: false
+    cookie:
+      secure: true
+```
+
+</Tab>
+<Tab value="Production">
+
+`nodes` lists the Sentinels, not the Redis servers. `master` is the name in their `sentinel monitor` setting.
+
+```yaml title="values.yaml"
+database:
+  url: jdbc:postgresql://postgresql.example.internal:5432/taskmigo
+  username: taskmigo
+
+redis:
+  mode: sentinel
+  sentinel:
+    nodes:
+      - sentinel-0.example.internal:26379
+      - sentinel-1.example.internal:26379
+      - sentinel-2.example.internal:26379
+    master: mymaster
+
+migration:
+  image:
+    repository: registry.example.com/taskmigo/taskmigo-migration
+    tag: REVISION
+web:
+  replicas: 2
+  image:
+    repository: registry.example.com/taskmigo/taskmigo-web
+    tag: REVISION
+  publicUrl: https://taskmigo.example
+  signingKey:
+    existingSecret: taskmigo-signing-key
+worker:
+  replicas: 2
+  image:
+    repository: registry.example.com/taskmigo/taskmigo-worker
+    tag: REVISION
+client:
+  replicas: 2
+  image:
+    repository: registry.example.com/taskmigo/taskmigo-client
+    tag: REVISION
+  publicUrl: https://taskmigo.example
+  auth:
+    issuer: https://taskmigo.example
+    allowInsecureRequests: false
+    cookie:
+      secure: true
+```
+
+</Tab>
+</Tabs>
+
+To start without the example ticket, add `initFirstTicket: false` under `migration`. This only has an effect on the first installation.
+
+Next, add the settings that [publish the address](/docs/v0/self-hosting/expose).
+
+</Step>
+<Step>
+
+### Install
+
+```bash
+helm upgrade --install taskmigo ./helm/taskmigo \
+  --namespace taskmigo --values values.yaml --wait --timeout 10m
+```
+
+Helm prepares the database first. If that fails, nothing else is started.
+
+</Step>
+<Step>
+
+### Check it
+
+Open the address and sign in as `system` with the password you stored.
+
+Signing in is also the check for Redis, because the pods start even when the Redis settings are wrong. If you get HTTP 503, see [Troubleshooting](/docs/v0/self-hosting/troubleshooting).
+
+</Step>
+</Steps>

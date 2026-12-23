@@ -1,0 +1,104 @@
+---
+title: Run from source
+description: Start Taskmigo on your computer, as a full stack or for development.
+---
+
+There are two ways:
+
+- **Kind** builds the real images and installs them in a small Kubernetes cluster in Docker. Use it to try Taskmigo or to check a change end to end.
+- **Development mode** runs the server and client directly from source. Use it to work on the code.
+
+## Before you start
+
+You need Git, [mise](https://mise.jdx.dev/getting-started.html), and Docker with Compose and Buildx. On Windows, use WSL2 and clone into the Linux file system. The repository has a [WSL2 guide](https://github.com/taskmigo/taskmigo/blob/next/docs/engineering/local-setup-wsl2.md) with the details.
+
+```bash
+git clone https://github.com/taskmigo/taskmigo.git
+cd taskmigo
+mise trust
+mise install --locked
+mise exec -- pnpm install --frozen-lockfile
+(cd client && mise exec -- pnpm install --frozen-lockfile)
+```
+
+mise installs the exact versions of Java, Node.js, pnpm, Helm, Kind and the other tools. The commands below expect mise to be [activated in your shell](https://mise.jdx.dev/getting-started.html#activate-mise).
+
+## Run it on Kind
+
+```bash
+task kubernetes:cluster:create
+task kubernetes:deploy
+```
+
+The first run downloads a lot and can take 15 minutes or more. At the end it prints the address, the user name and the password. `task kubernetes:info` prints them again.
+
+Add the printed `Host entry` to `/etc/hosts`, open the address and sign in as `system`.
+
+| Command | What it does |
+| --- | --- |
+| `task kubernetes:deploy` | Builds and deploys again after a change |
+| `task kubernetes:diagnostics` | Prints resources and logs after a failure |
+| `task kubernetes:reset` | Removes Taskmigo and its data, and keeps the cluster |
+| `task kubernetes:cluster:delete` | Removes the cluster and all data |
+
+## Run it for development
+
+Use three terminals, each starting in the repository folder. The passwords are examples for your own computer only.
+
+<Steps>
+<Step>
+
+### Prepare the database
+
+```bash
+export TM_SYSTEM_PASSWORD=taskmigo
+export TM_BROWSER_CLIENT_SECRET=taskmigo-local-browser-secret
+export TM_BROWSER_HOST_NAME=http://localhost:3000
+
+docker compose up -d
+(cd client && pnpm build:authorization)
+(cd server && ./gradlew --no-daemon :apps:migration:bootRun)
+```
+
+This starts PostgreSQL and Redis, builds the sign-in page and prepares the database. Wait until it ends.
+
+</Step>
+<Step>
+
+### Start the server
+
+```bash
+cd server
+export SPRING_SECURITY_OAUTH2_AUTHORIZATIONSERVER_ISSUER=http://localhost:8080
+export TASKMIGO_OAUTH_SIGNING_KEY_AUTO_CREATE=true
+./gradlew :apps:web:bootRun
+```
+
+</Step>
+<Step>
+
+### Start the client
+
+Create `client/hosts/web/.env.local` with the block in [step B5 of the WSL2 guide](https://github.com/taskmigo/taskmigo/blob/next/docs/engineering/local-setup-wsl2.md#quick-start), which works on Linux and macOS too. Then:
+
+```bash
+cd client
+pnpm dev
+```
+
+</Step>
+</Steps>
+
+Open `http://localhost:3000`, choose **Open workspace** and sign in as `system` with the password `taskmigo`. The API reference is at `http://localhost:8080/api/docs`.
+
+To start over with an empty database, run `docker compose down -v` and repeat the first step.
+
+## If something fails
+
+| Problem | Solution |
+| --- | --- |
+| The wrong Java or Node.js version is used | Run `mise ls --current`, and put `mise exec --` before the command |
+| `Build @taskmigo/authorization before packaging the web application.` | Run `pnpm build:authorization` in `client/` |
+| The server reports a schema validation error | Run the migration again. If that does not help, start over with an empty database |
+| The client stops with a configuration error | A value in `.env.local` is missing or invalid. The error names it |
+| Signing in fails with `invalid_client` | `TASKMIGO_AUTH_CLIENT_SECRET` must equal `TM_BROWSER_CLIENT_SECRET`. Correct it and run the migration again |

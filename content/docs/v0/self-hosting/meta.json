@@ -1,0 +1,6 @@
+{
+  "title": "Self-hosting",
+  "description": "Install and run Taskmigo",
+  "root": true,
+  "pages": ["index", "install", "expose", "redis", "upgrade", "troubleshooting"]
+}

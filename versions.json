@@ -1,0 +1,4 @@
+{
+  "latest": "v0",
+  "versions": [{ "id": "v0", "product": "0.1.0-SNAPSHOT", "note": "Pre-release" }]
+}

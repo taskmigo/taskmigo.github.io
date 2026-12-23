@@ -1,0 +1,47 @@
+---
+title: Filter and sort lists
+description: The language of the filterBy and sortBy parameters.
+---
+
+Lists accept `filterBy` to choose items and `sortBy` to order them. The syntax of `filterBy` is the one people use in the workspace, described in [Filter expressions](/docs/v0/guide/filter-expressions).
+
+```bash
+curl -G https://taskmigo.example/api/v0/tickets \
+  -H "Authorization: Bearer $TASKMIGO_TOKEN" \
+  --data-urlencode 'filterBy=object.status == "Open" && object.estimate >= 5' \
+  --data-urlencode 'sortBy=-updatedAt' \
+  --data-urlencode 'sortBy=title'
+```
+
+## filterBy
+
+- Compare a field with a value: `==`, `!=`, `>`, `>=`, `<`, `<=`, or `contains(field, "text")`.
+- Combine comparisons with `&&`, `||` and parentheses.
+- `true` matches everything, which is also what a missing filter does. `false` matches nothing.
+
+Fields start with `object.` and stand on the left. Calculations, negation with `!`, lists, and comparisons between two fields are not available in filters.
+
+An invalid filter answers 400 with `INVALID_FILTER`. It never falls back to an unfiltered list.
+
+## sortBy
+
+Repeat the parameter for each field, most important first. A leading `-` sorts from high to low. Missing values come last in both directions. In `sortBy`, write field names without `object.`.
+
+## Which fields are available
+
+Each list has its own fields. All of them support `==` and `!=`.
+
+| List | `contains` | `>` `>=` `<` `<=` | Only `==` and `!=` |
+| --- | --- | --- | --- |
+| Tickets | `title`, `status` | `createdAt`, `updatedAt` | `id`, `ticketTypeId`, `createdBy` |
+| People | `username`, `firstName`, `lastName` | `retainedAt` | `id`, `status` |
+| Groups, roles | `code`, `displayName`, `description` | | `id` |
+| Statements | `code`, `description`, `method`, `path` | | `id` |
+
+You can sort by the same fields, except `id`, `ticketTypeId` and `createdBy` of tickets.
+
+Ticket fields that your workspace defines are available for tickets too, including archived ones. To get the exact list for the current user, call [the schema operation](/docs/v0/developers/api-reference/language/describe-the-effective-query-schema-for-an-authorized-list-operation).
+
+## Check an expression first
+
+[Analyze an expression](/docs/v0/developers/api-reference/language/analyze-an-expression-against-an-authorized-list-query-schema) reports errors with their position and returns the conditions as a tree. The workspace uses it for the preview in the filter panel.

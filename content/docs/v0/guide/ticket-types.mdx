@@ -1,0 +1,68 @@
+---
+title: Ticket types and templates
+description: Decide which kinds of tickets you have and which fields they ask for.
+---
+
+A ticket type is a kind of work, such as Bug, Story or Requirement. Each type has a template: the list of fields its tickets ask for, with their rules.
+
+Open **Settings**, then **Ticket types**.
+
+## What happens to existing tickets
+
+Templates have versions. When you change the fields of a type, you activate a new version. New tickets use it. Every existing ticket keeps the version it was created with, including labels, rules and values.
+
+So you can add a required field today without breaking last year's tickets, and an old ticket still shows a field that you have since removed.
+
+## Create a type
+
+<Screenshot src="/images/v0/ticket-type-create" alt="The Create ticket type form with a description field in the first template" />
+
+1. Choose **Create ticket type**.
+2. Enter a **Key** and a **Name**. The key cannot be changed later.
+3. Under **Initial template**, add the fields you want. You can leave it empty.
+4. Choose **Create ticket type**.
+
+For each field you can change the label, make it required and set limits. An ENUM field needs options, because without them no value is accepted.
+
+## Change the fields of a type
+
+<Screenshot src="/images/v0/ticket-template-builder" alt="The template editor with one field selected and its rules beside it" />
+
+<Steps>
+<Step>
+
+Open the type, go to **Templates** and choose **Create new version**. The editor starts from the active version.
+
+</Step>
+<Step>
+
+Add or remove fields. Select a field to edit its label and rules.
+
+</Step>
+<Step>
+
+Choose **Review changes** and check the comparison.
+
+</Step>
+<Step>
+
+Choose **Activate version**. The new version is active immediately, and it cannot be edited or deleted.
+
+</Step>
+</Steps>
+
+<Screenshot src="/images/v0/ticket-template-confirmation" alt="The review dialog that compares version 1 with version 2" />
+
+If a colleague activated a version while you were editing, Taskmigo keeps your draft and asks you to review their version first.
+
+To see an earlier version, select it in **Version history**.
+
+## Change the color and icon
+
+<Screenshot src="/images/v0/ticket-type-appearance" alt="The appearance settings of the Bug type" />
+
+Open the type and use **Appearance** on the **General** tab. The change shows on all tickets of the type, old and new.
+
+## Retire a type
+
+Set **Status** to Retired on the **General** tab and save. Nobody can create new tickets of the type, while existing tickets can still be read and edited. Set it back to Active to use it again. Types cannot be deleted.

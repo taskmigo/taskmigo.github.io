@@ -1,0 +1,47 @@
+import { createFileRoute, Outlet, useLocation } from '@tanstack/react-router';
+import { createServerFn } from '@tanstack/react-start';
+import { staticFunctionMiddleware } from '@tanstack/start-static-server-functions';
+import { DocsLayout } from 'fumadocs-ui/layouts/docs';
+import { useFumadocsLoader } from 'fumadocs-core/source/client';
+import { source } from '@/lib/source';
+import { baseOptions } from '@/lib/layout.shared';
+import { docsPath, latestVersion, versions } from '@/lib/versions';
+
+export const Route = createFileRoute('/docs')({
+  component: Layout,
+  loader: () => loader(),
+  // the page tree is the same for every page, load it once
+  staleTime: Infinity,
+});
+
+const loader = createServerFn({
+  method: 'GET',
+})
+  .middleware([staticFunctionMiddleware])
+  .handler(async () => ({
+    pageTree: await source.serializePageTree(source.getPageTree()),
+  }));
+
+function OldVersionNotice() {
+  const current = useLocation({ select: (location) => location.pathname.split('/')[2] });
+  if (current === latestVersion || !versions.some(({ id }) => id === current)) return null;
+
+  return (
+    <p className="rounded-lg border bg-fd-accent px-3 py-2 text-sm text-fd-accent-foreground">
+      You are reading {current}.{' '}
+      <a className="font-medium underline underline-offset-4" href={docsPath()}>
+        Read {latestVersion}, the latest version
+      </a>
+    </p>
+  );
+}
+
+function Layout() {
+  const { pageTree } = useFumadocsLoader(Route.useLoaderData());
+
+  return (
+    <DocsLayout {...baseOptions()} tree={pageTree} sidebar={{ banner: <OldVersionNotice /> }}>
+      <Outlet />
+    </DocsLayout>
+  );
+}

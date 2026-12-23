@@ -1,0 +1,74 @@
+---
+title: Access policies
+description: Write statements that decide who may do what.
+---
+
+An access rule is called a statement in the API. A role holds statements, and people get roles directly or through groups. [Roles and access rules](/docs/v0/guide/access) explains how a decision is made.
+
+## A statement
+
+```json
+{
+  "code": "ticket_history_object_creator",
+  "description": "Allows only the creator of a ticket to view its history.",
+  "effect": "allow",
+  "scope": "object",
+  "target": {
+    "api": { "method": "GET", "path": "/api/v0/tickets/.*/history" }
+  },
+  "policy": "object.createdBy == principal.id"
+}
+```
+
+| Property | Meaning |
+| --- | --- |
+| `code` | A unique name |
+| `effect` | `allow` or `deny`. A matching deny always wins |
+| `scope` | `request` decides whether the operation may be called. `object` decides which items it returns or changes |
+| `target.api.method` | An HTTP method, or `*` for all |
+| `target.api.path` | A regular expression for the whole path, without the query |
+| `policy` | The condition, in the language below |
+
+## Conditions
+
+An **object** policy is one expression:
+
+```js
+object.status == "RETAINED"
+```
+
+A **request** policy is a short program that returns a Boolean:
+
+```js
+return true;
+```
+
+| Name | Available in | Contains |
+| --- | --- | --- |
+| `principal.id`, `principal.username` | both | The person making the request |
+| `request.method`, `request.path`, `request.pathVariables` | both | The request |
+| `object.…` | object | Attributes of the item, as in [filters](/docs/v0/developers/query-language) |
+
+A policy that is invalid or fails counts as a refusal. Taskmigo stores a policy without checking that it works, so test a new statement with an account that has only the new role.
+
+## Example: a role that can work with tickets
+
+Basic User gives no access to tickets. This role lets people read, create and edit all of them. Operations on tickets need an allow in both scopes. Ticket types and fields only check the request, so there are four statements:
+
+| Code | Scope | Method | Path | Policy |
+| --- | --- | --- | --- | --- |
+| `team_tickets_request` | request | `*` | `/api/v0/tickets(/[^/]+)?` | `return true;` |
+| `team_tickets_read` | object | `GET` | `/api/v0/tickets(/[^/]+)?` | `true` |
+| `team_tickets_edit` | object | `PATCH` | `/api/v0/tickets/[^/]+` | `true` |
+| `team_registry_request` | request | `GET` | `/api/v0/ticket-(types\|fields)(/.*)?` | `return true;` |
+
+<Callout title="Not needed for the example, but useful">
+  To let people use the Expression filter, also allow requests to `/api/v0/language/.*`.
+</Callout>
+
+1. Create each statement with [Create an authorization statement](/docs/v0/developers/api-reference/statement/create-an-authorization-statement).
+2. Create the role with [Create a role](/docs/v0/developers/api-reference/role/create-a-role).
+3. Give the statements to the role with [Replace a role's direct statements](/docs/v0/developers/api-reference/role/replace-a-roles-direct-statements). This replaces the whole list.
+4. Give the role to people under [People](/docs/v0/guide/people).
+
+To limit people to their own tickets, change the policy of `team_tickets_read` and `team_tickets_edit` to `object.createdBy == principal.id`.

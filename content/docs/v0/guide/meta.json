@@ -1,0 +1,19 @@
+{
+  "title": "User guide",
+  "description": "Work with tickets and set up a workspace",
+  "root": true,
+  "pages": [
+    "index",
+    "---Everyday work---",
+    "tickets",
+    "find-tickets",
+    "filter-expressions",
+    "account",
+    "---Set up the workspace---",
+    "ticket-fields",
+    "ticket-types",
+    "people",
+    "access",
+    "retention-and-audit"
+  ]
+}

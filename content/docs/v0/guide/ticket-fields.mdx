@@ -1,0 +1,44 @@
+---
+title: Ticket fields
+description: Define the pieces of information your tickets can carry.
+---
+
+A field is something you want to record on tickets, such as an estimate, a due date or a severity. You define a field once and use it in as many ticket types as you like, so a filter on it works across all of them.
+
+You need a role that may manage ticket settings. Open **Settings**, then **Ticket fields**.
+
+## Create a field
+
+<Screenshot src="/images/v0/ticket-field-create" alt="The Create ticket field form for a number field named Estimated hours" />
+
+1. Choose **Create ticket field**.
+2. Enter a **Key**, a **Name** and a **Data type**.
+3. Choose **Create ticket field**.
+
+The key and the data type are permanent, so choose them with care. The key is what people type in [filter expressions](/docs/v0/guide/filter-expressions). It starts with a letter and continues with letters, digits or underscores, for example `estimatedHours`.
+
+A new field does not appear on tickets yet. Add it to a [ticket type](/docs/v0/guide/ticket-types#change-the-fields-of-a-type) next.
+
+## Data types
+
+| Type | Holds | Rules you can set per ticket type |
+| --- | --- | --- |
+| STRING | Text | Shortest and longest length |
+| NUMBER | A number | Smallest and largest value |
+| BOOLEAN | Yes or No | None |
+| DATE | A calendar date | Earliest and latest date |
+| DATETIME | A date and time | Earliest and latest time |
+| ENUM | One of a list of options | The options |
+| UUID | An identifier from another system | None |
+
+## Rename a field
+
+Select the field, change **Name** and choose **Save changes**. Ticket types that already use the field keep the label they have.
+
+## Archive a field
+
+Archive a field that you no longer want in new templates. Tickets and templates that use it are not changed, and you can still filter by it.
+
+<Callout type="warn">
+  Archiving cannot be undone, and the key cannot be used again.
+</Callout>

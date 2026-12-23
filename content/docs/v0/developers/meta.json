@@ -1,0 +1,17 @@
+{
+  "title": "Developers",
+  "description": "Use the API and work on the code",
+  "root": true,
+  "pages": [
+    "index",
+    "---API---",
+    "api",
+    "query-language",
+    "access-policies",
+    "api-reference",
+    "---Source code---",
+    "run-from-source",
+    "architecture",
+    "contributing"
+  ]
+}

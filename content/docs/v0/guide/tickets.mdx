@@ -1,0 +1,49 @@
+---
+title: Work with tickets
+description: Create, read and edit tickets, and see what changed.
+---
+
+A ticket is one piece of work. It has a title, a status and a type, plus the fields that its type asks for.
+
+## Create a ticket
+
+<Screenshot src="/images/v0/create-work-item" alt="The Create ticket form with title, description and properties" />
+
+Choose **Create ticket** in the ticket list. **Create ticket** at the top of the form becomes available once you pick a type.
+
+- **Status** is free text. Taskmigo does not enforce a workflow, so agree on a few names with your team, such as Open, In progress and Resolved.
+- **Changing the type** clears the description and the other fields of the previous type.
+- **If creation fails**, everything you typed stays in the form. When the message appears after someone changed the ticket type's template, reload the page to get the current fields.
+
+If a type you expect is missing, it may be [retired](/docs/v0/guide/ticket-types#retire-a-type).
+
+## Write a description
+
+The description has two modes. **Visual** formats as you type. **Markdown** shows the source. You can switch between them at any time.
+
+In visual mode:
+
+- Type `/` on an empty line to insert a heading, list, quote or code block.
+- Select text to format it.
+
+Markdown that the visual editor does not support is kept as text. Raw HTML is shown as text, and images appear as links rather than being loaded.
+
+## Read a ticket
+
+<Screenshot src="/images/v0/ticket-detail" alt="A ticket with its description, properties and history" />
+
+Select a title in the list to open the ticket. It opens read-only. An em dash (—) means that a field has no value, which is different from `0` or **No**.
+
+## Edit a ticket
+
+1. Choose **Edit ticket**.
+2. Change the title, the status or any field. The type cannot be changed.
+3. Choose **Save changes**, or **Cancel** to discard them.
+
+Clearing an optional field removes its value. A required field cannot be cleared.
+
+## See what changed
+
+**History** below the description lists every change, newest first. Select an entry to see each field before and after.
+
+You can see the history of tickets you created. For other tickets, Taskmigo says that you cannot view the history, even when you can read or edit the ticket. Only accounts with the System Operator role see the history of every ticket.
