@@ -1,0 +1,43 @@
+---
+title: Before you install
+description: What Taskmigo consists of, what it needs and which setup to choose.
+---
+
+Taskmigo runs on Kubernetes and is installed with a Helm chart. The chart starts Taskmigo itself. You bring the database and Redis.
+
+| Part | What it does |
+| --- | --- |
+| **client** | Serves the web interface and keeps browsers signed in |
+| **web** | Serves the REST API and the sign-in page |
+| **worker** | Runs background work, such as erasing deleted people |
+| **migration** | Prepares the database before each install or upgrade, then exits |
+| PostgreSQL | Stores all data. Not part of the chart |
+| Redis | Shares sign-ins between the client and web pods. Not part of the chart |
+
+To try Taskmigo on your own computer instead, [run it from source](/docs/v0/developers/run-from-source).
+
+## Requirements
+
+- Kubernetes 1.30 or newer
+- Helm 4, or a compatible Helm 3 release
+- A PostgreSQL database that the cluster can reach
+- Redis 8 or newer with `maxmemory-policy noeviction` ([details](/docs/v0/self-hosting/redis))
+- Docker with Buildx, and a container registry that the cluster can pull from
+- A public address with HTTPS
+
+## Sandbox or production
+
+| | Sandbox | Production |
+| --- | --- | --- |
+| Use it for | Trials and tests | Daily work |
+| Pods per application | 1 | 2 or more |
+| Redis | One server | A primary, replicas and at least three Sentinels |
+| A pod fails | Unavailable until it runs again | The other pod continues |
+| Redis fails | Unavailable until it runs again, and people may have to sign in again | Unavailable for a few seconds |
+| During an update | Short interruption | No interruption |
+
+You can start with a sandbox and [move to production](/docs/v0/self-hosting/upgrade#move-from-sandbox-to-production) later.
+
+<Callout type="warn" title="v0 is a pre-release">
+  There is no upgrade path between pre-release databases yet. Treat a v0 installation as one you may have to recreate.
+</Callout>

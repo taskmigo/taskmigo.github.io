@@ -1,0 +1,30 @@
+---
+title: Roles and access rules
+description: How Taskmigo decides who may do what.
+---
+
+Nobody can do anything until a rule allows it. Rules are bundled into roles, and people receive roles directly or through groups.
+
+## How a decision is made
+
+1. Taskmigo collects every rule the person has, from their roles, their groups and the roles inside those roles.
+2. At least one rule must **allow** the action.
+3. If any rule **denies** it, the answer is no, whatever the other rules say.
+
+A rule has one of two scopes. **Request** rules decide whether an action may be used at all, such as listing tickets. **Object** rules decide which tickets or people it applies to. Both have to agree. Anything a person may not see is left out of lists and counts as if it did not exist.
+
+## Installed roles
+
+| Role | What it is for |
+| --- | --- |
+| **System Operator** | Runs the installation. Sees everything, including the `system` account, all ticket history and the rules that apply to each person. |
+| **Administrator** | Manages the workspace: tickets, types, fields and people. Does not see the `system` account, and sees ticket history only for tickets they created. |
+| **Basic User** | Allows people to see the history of tickets they created. It gives no other access. |
+
+<Callout title="Basic User is not enough to work with tickets">
+  Someone who has only Basic User cannot list or create tickets. To give a team that access, add rules and a role through the API. [Access policies](/docs/v0/developers/access-policies) has a complete example.
+</Callout>
+
+## View roles and rules
+
+Open **Settings**, then **Roles** or **Access rules**. In v0 both lists are read-only. Creating roles and rules in the workspace is tracked in [issue 449](https://github.com/taskmigo/taskmigo/issues/449).

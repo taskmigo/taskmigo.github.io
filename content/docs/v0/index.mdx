@@ -1,0 +1,28 @@
+---
+title: Taskmigo documentation
+description: Guides for people who use, host and build on Taskmigo.
+---
+
+Taskmigo is a self-hosted workspace for tracking a team's work. You decide which kinds of tickets you have and which fields each kind carries, and you can change both later without disturbing the tickets you already wrote.
+
+Choose the part that matches what you want to do.
+
+<Cards>
+  <Card title="User guide" href="/docs/v0/guide">
+    Create and find tickets, set up ticket types and fields, and manage people and access.
+  </Card>
+  <Card title="Self-hosting" href="/docs/v0/self-hosting">
+    Install Taskmigo on Kubernetes, connect PostgreSQL and Redis, and keep it running.
+  </Card>
+  <Card title="Developers" href="/docs/v0/developers">
+    Call the REST API, write filters and access policies, or run Taskmigo from source.
+  </Card>
+</Cards>
+
+<Callout type="warn" title="v0 is a pre-release">
+  Taskmigo 0.1.0 has not been released yet. Features, the API and the database schema can still change without an upgrade path, so do not keep data in v0 that you cannot afford to lose.
+</Callout>
+
+## How versions work
+
+Each major version of Taskmigo has its own documentation. The version menu in the sidebar switches between them and keeps you on the same page when it exists in both. These pages describe v0, which matches the `/api/v0` REST API.

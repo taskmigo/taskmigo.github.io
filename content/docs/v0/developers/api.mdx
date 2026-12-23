@@ -1,0 +1,94 @@
+---
+title: API basics
+description: Sign-in, response format, errors and paging of the REST API.
+---
+
+The API lives under `/api/v0` at the address of your installation. Your installation also serves its own reference at `/api/docs`, which always matches the version you run.
+
+## Authentication
+
+Send an access token with each request:
+
+```bash
+curl https://taskmigo.example/api/v0/tickets \
+  -H "Authorization: Bearer $TASKMIGO_TOKEN"
+```
+
+Taskmigo is its own OAuth 2.0 and OpenID Connect provider. Its addresses are listed at `/.well-known/openid-configuration`. Access tokens are valid for five minutes, and each refresh token works once.
+
+<Callout title="API clients in v0">
+  The only client that v0 installs is `browser`, for Taskmigo's own web interface: authorization code flow with PKCE. There is no screen or API to register another client yet, so scripts and integrations have no supported way to get a token of their own.
+</Callout>
+
+A token gives no access by itself. Each request is also checked against the [access rules](/docs/v0/developers/access-policies) of the person it belongs to.
+
+## Responses
+
+Every response has the same shape:
+
+```json
+{
+  "success": true,
+  "statusCode": 200,
+  "message": { "code": "…", "text": "…" },
+  "error": null,
+  "meta": {
+    "execution": {},
+    "pagination": {}
+  },
+  "data": []
+}
+```
+
+- `data` holds the result, or `null` after an error.
+- `meta.pagination` is present on paged lists only.
+- In your code, use `statusCode`, `message.code` and `error.code`. The texts can change.
+
+Creating something answers 201, with its address in the `Location` header.
+
+## Errors
+
+| Status | `error.code` | Meaning |
+| --- | --- | --- |
+| 400 | `MALFORMED_REQUEST` | The body is not valid JSON |
+| 400 | `INVALID_FILTER`, `INVALID_SORT` | `filterBy` or `sortBy` is not valid |
+| 400 | `INVALID_REQUEST` | The values do not fit the ticket's template |
+| 401 | | The token is missing or no longer valid |
+| 403 | `FORBIDDEN` | No rule allows it, or one denies it |
+| 404 | `NOT_FOUND` | It does not exist, or you may not see it |
+| 409 | `STATE_CONFLICT` | Someone changed it first, such as a template version |
+| 422 | `VALIDATION_ERROR` | A field is invalid. `error.formErrors` names the fields |
+| 500 | `INTERNAL_ERROR` | Something failed in Taskmigo |
+
+## Paging
+
+Lists of tickets, people, groups, roles, rules and history are paged. Use `page`, starting at 1, and `pageSize`, from 1 to 100 with a default of 20. Totals count only what the caller may see.
+
+## Example: create a ticket
+
+```bash
+curl -X POST https://taskmigo.example/api/v0/tickets \
+  -H "Authorization: Bearer $TASKMIGO_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "ticketTypeId": "TICKET_TYPE_ID",
+    "title": "Login error message is difficult to understand",
+    "status": "Open",
+    "customFields": { "description": "The message does not say what to do next." }
+  }'
+```
+
+Find the identifier with [List ticket types](/docs/v0/developers/api-reference/ticket-type/list-ticket-types). The keys in `customFields` are the keys of your [ticket fields](/docs/v0/guide/ticket-fields).
+
+If your code collected values for a certain template version, send its identifier as `expectedTemplateVersionId`. The request then fails with 409 instead of using a newer version.
+
+## Example: update a ticket
+
+Send only what changes. `null` clears an optional field:
+
+```bash
+curl -X PATCH https://taskmigo.example/api/v0/tickets/TICKET_ID \
+  -H "Authorization: Bearer $TASKMIGO_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{ "status": "Resolved", "customFields": { "estimate": null } }'
+```

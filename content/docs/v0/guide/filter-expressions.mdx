@@ -1,0 +1,86 @@
+---
+title: Filter expressions
+description: Combine conditions and filter by your own fields.
+---
+
+An expression describes the tickets you want. Open **Filter**, choose **Expression** and type one:
+
+```js
+object.status == "Open" && object.estimate >= 5
+```
+
+This finds open tickets with an estimate of 5 or more.
+
+<Screenshot src="/images/v0/ticket-query-analysis" alt="An expression with a preview of its conditions as a tree" />
+
+As you type, Taskmigo suggests fields and operators and checks the expression. The preview below shows how the conditions are grouped. **Apply** becomes available when the expression is valid. If it is not, point at the marked text to see why.
+
+## Fields
+
+Write `object.` followed by the field.
+
+| Field | Meaning |
+| --- | --- |
+| `object.title` | Title |
+| `object.status` | Status |
+| `object.createdAt` | Creation time |
+| `object.updatedAt` | Time of the last change |
+| `object.createdBy` | Identifier of the creator |
+| `object.ticketTypeId` | Identifier of the ticket type |
+| `object.id` | Identifier of the ticket |
+
+Your own fields use their key. A field with the key `estimate` is `object.estimate`. You find keys under **Settings**, then **Ticket fields**.
+
+## Comparisons
+
+| Write | Meaning | Works with |
+| --- | --- | --- |
+| `==` | equal | every field |
+| `!=` | not equal | every field |
+| `>` `>=` `<` `<=` | greater, less | numbers, dates and times |
+| `contains(object.title, "login")` | contains the text | title, status and text fields |
+
+Put the field on the left and the value on the right. You cannot compare two fields with each other.
+
+## Values
+
+| Kind | Example |
+| --- | --- |
+| Text and options | `"In progress"` |
+| Number | `5` or `2.5` |
+| Yes or No | `true` or `false` |
+| Date | `"2026-12-24"` |
+| Date and time | `"2026-12-24T09:00:00Z"` |
+| No value | `null` |
+
+Status is matched exactly, so `"open"` does not find tickets with the status "Open".
+
+## Combine conditions
+
+Use `&&` for "and", `||` for "or", and parentheses to group:
+
+```js
+object.status == "Open" && (object.estimate >= 5 || object.estimate == null)
+```
+
+This also finds open tickets that have no estimate.
+
+## Tickets without a value
+
+A ticket without a value never matches a comparison with a value, not even `!=`. To include those tickets, ask for them:
+
+```js
+object.severity != "low" || object.severity == null
+```
+
+`0`, **No** and empty text are values. They are not the same as `null`.
+
+## Examples
+
+```js
+// Everything about the login page that is still open
+contains(object.title, "login") && object.status != "Resolved"
+
+// Changed since Monday
+object.updatedAt >= "2026-12-21T00:00:00Z"
+```

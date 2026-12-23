@@ -1,0 +1,6 @@
+{
+  "title": "v0",
+  "description": "Taskmigo 0.1.0-SNAPSHOT, pre-release",
+  "root": "version",
+  "pages": ["index", "guide", "self-hosting", "developers"]
+}

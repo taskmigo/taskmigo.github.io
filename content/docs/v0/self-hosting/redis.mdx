@@ -1,0 +1,78 @@
+---
+title: Connect Redis
+description: Requirements, users, Sentinel and encrypted connections.
+---
+
+Taskmigo keeps sign-ins in Redis so that every pod recognizes them. Tickets and people are in PostgreSQL. If Redis loses its data, people sign in again and nothing else is lost.
+
+## Requirements
+
+- **Redis 8 or newer.** Redis Cluster is not supported.
+- **`maxmemory-policy noeviction`.** Any other policy can sign people out at random.
+- **One server or Sentinel.** With one server, the address must always lead to the primary.
+- **Reachable addresses.** Both applications must reach every address that the Sentinels announce.
+
+## Users and permissions
+
+Give each application its own user:
+
+```text
+user web on >PASSWORD ~taskmigo:web:* +@connection +eval +evalsha +get +set +pexpire +delex
+user client on >PASSWORD ~taskmigo:client:* +@connection +set +get +del +eval +hset +hget +hgetall +expire
+```
+
+On Redis 8.0 to 8.3, replace `+delex` with `+unlink`.
+
+If several installations share one Redis, give each its own `redis.keyPrefix` and use it instead of `taskmigo` in the permissions.
+
+### One shared password
+
+If your Redis has no separate users, store the same password under both keys of the Secret and use the `default` user. Each application can then read the other's data.
+
+```yaml title="values.yaml"
+redis:
+  web:
+    username: default
+  client:
+    username: default
+```
+
+## Sentinels with a password
+
+Add the password to `taskmigo-secrets`, for example as `redis-sentinel-password`, and name it:
+
+```yaml title="values.yaml"
+redis:
+  sentinel:
+    username: sentinel
+    passwordKey: redis-sentinel-password
+```
+
+The Sentinel user needs `allchannels +@connection +psubscribe +sentinel|get-master-addr-by-name +sentinel|sentinels +sentinel|replicas +sentinel|master +sentinel|masters`.
+
+## Encrypted connection
+
+```yaml title="values.yaml"
+redis:
+  tls:
+    enabled: true
+    # Only for a certificate from a private authority:
+    caSecret: redis-ca
+```
+
+```bash
+kubectl -n taskmigo create secret generic redis-ca --from-file=ca.crt=./ca.crt
+```
+
+This also encrypts the connections to the Sentinels. Each certificate must be valid for the address in your settings and for the address that the Sentinels announce.
+
+## When Redis is unavailable
+
+| What happens | What people see |
+| --- | --- |
+| Redis does not answer | HTTP 503. Nobody is signed out |
+| Redis comes back with its data | Everything continues |
+| The primary fails and Sentinel promotes a replica | HTTP 503 for a few seconds, then everything continues |
+| Redis comes back empty | People may have to sign in again |
+
+The pods stay ready during an outage and reconnect by themselves. You do not need to restart them.

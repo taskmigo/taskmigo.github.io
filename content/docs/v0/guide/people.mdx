@@ -1,0 +1,48 @@
+---
+title: People and groups
+description: Add people, change what they belong to and remove them.
+---
+
+Open **People** in the sidebar. Your own account is not in the list, because you cannot change or delete the account you are signed in with.
+
+## Add a person
+
+<Screenshot src="/images/v0/person-create" alt="The Add person form with profile and access" />
+
+1. Choose **Add person**.
+2. Enter a first name, a last name and a username. The username cannot be changed later.
+3. Choose **Add groups** and **Add roles** to give access. Without either, the person can do nothing.
+4. Choose **Add person**.
+
+<Callout title="They cannot sign in yet">
+  Adding a person does not create a password, and v0 has no screen to set one. [Issue 454](https://github.com/taskmigo/taskmigo/issues/454) tracks this.
+</Callout>
+
+## See what a person has access to
+
+<Screenshot src="/images/v0/person-details" alt="A person's page with profile, assigned groups and roles, and inherited entries" />
+
+Select a name. **Access** separates what was given to the person directly (**Assigned**) from what comes with a group or role (**Inherited**), and says where each inherited entry comes from.
+
+## Change a person
+
+1. Open the person and choose **Edit**.
+2. Change the profile, or add and remove groups and roles. A removed entry stays visible with **Undo** until you save.
+3. Choose **Save changes** and check the list, including the inherited entries that will be lost.
+4. Choose **Confirm and save**.
+
+<Screenshot src="/images/v0/person-edit-confirm" alt="The confirmation that lists changed values, groups and roles" lightOnly />
+
+## Delete people
+
+Select them in the list and choose **Delete**. If some deletions fail, the others still go through, and Taskmigo lists the ones that failed.
+
+<Callout type="warn">
+  Deleting cannot be undone. The person loses access immediately. Their name, username and email are erased after the [retention period](/docs/v0/guide/retention-and-audit), and their tickets stay.
+</Callout>
+
+## Groups
+
+**Groups** lists the groups with their code and description. A group can contain other groups and can carry roles, which every member receives.
+
+In v0 you can view groups but not create or edit them in the workspace. Use the [API](/docs/v0/developers/api-reference/group/create-a-group) to create one.

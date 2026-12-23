@@ -1,0 +1,38 @@
+---
+title: Find tickets
+description: Filter, sort and choose the columns of the ticket list.
+---
+
+The ticket list shows 20 tickets per page, most recently updated first. The three buttons above it change what you see. The list of people works the same way.
+
+## Filter
+
+<Screenshot src="/images/v0/ticket-filter-basic" alt="The Basic filter with title, status and ticket type" />
+
+Open **Filter**, stay on **Basic**, fill in what you know and choose **Apply**:
+
+| Field | Finds tickets where |
+| --- | --- |
+| **Search by title** | the title contains the text |
+| **Status** | the status is exactly this text |
+| **Ticket type** | the type matches, including retired types |
+
+A ticket has to match everything you fill in. To combine conditions with "or", or to filter by your own fields, use the **Expression** tab and see [Filter expressions](/docs/v0/guide/filter-expressions).
+
+Only the tab you apply is used. What you typed in the other tab is kept for later.
+
+**Reset** empties the filter, and **Apply** then shows all tickets again. **Cancel**, or a click outside the panel, leaves the list as it was.
+
+## Sort
+
+<Screenshot src="/images/v0/ticket-sort" alt="The Sort panel with one rule for the title" />
+
+Open **Sort** and add one or more rules. The first rule decides the order, and the next one applies where the first is equal. Tickets without a value for the field always come last, in both directions.
+
+## Choose columns
+
+**Columns** shows or hides Status, Type and Updated. The title is always shown. Taskmigo remembers your choice in this browser.
+
+## The count
+
+The number above the list counts the tickets that match your filter and that you may see. A colleague with other access can get a different number for the same filter.

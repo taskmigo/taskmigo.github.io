@@ -1,0 +1,24 @@
+---
+title: Retention and audit history
+description: What Taskmigo keeps after a person is deleted, and where to see changes.
+---
+
+## What happens when you delete a person
+
+1. The person loses all access at once.
+2. Their profile is kept for the retention period, and their status is RETAINED. A retained person cannot be edited or restored.
+3. When the period ends, Taskmigo erases the username, names and email addresses. This runs every hour.
+
+Tickets and history stay. Where the person's name would appear in history, it says "Unknown user" from then on.
+
+## The retention period
+
+The period is 30 days unless you change it. **Settings**, then **Configuration**, shows the current value, where `P30D` means 30 days.
+
+In v0 you change it through the [API](/docs/v0/developers/api-reference/configuration/update-application-configuration), in whole days. With 0 days, a person is erased as soon as they are deleted. A new value also applies to people who are already retained, counted from the day they were deleted.
+
+## Audit history
+
+**Settings**, then **Audit history**, lists changes to people, newest first: when it happened, which person and which action. It is available to accounts that may see every person without exception.
+
+For changes to a ticket, see [its own history](/docs/v0/guide/tickets#see-what-changed).

@@ -1,0 +1,66 @@
+---
+title: Publish the address
+description: Route a public address to Taskmigo with the Gateway API or your own proxy.
+---
+
+The client and web applications share one public address. Requests are split by path.
+
+## With the Gateway API
+
+The cluster needs the Gateway API CRDs and a Gateway controller. The chart can create the Gateway and its routes:
+
+```yaml title="values.yaml"
+gateway:
+  enabled: true
+  create: true
+  className: your-gateway-class
+  clientHost: taskmigo.example
+  webHost: taskmigo.example
+  listeners:
+    client:
+      name: client
+      port: 443
+      protocol: HTTPS
+      tls:
+        mode: Terminate
+        certificateRefs:
+          - kind: Secret
+            name: taskmigo-client-tls
+```
+
+To request a fixed address, add `gateway.addresses`.
+
+### Use a Gateway you already have
+
+```yaml title="values.yaml"
+gateway:
+  enabled: true
+  create: false
+  name: shared-gateway
+  namespace: gateway-system
+  clientHost: taskmigo.example
+  webHost: api.taskmigo.example
+  listeners:
+    client:
+      name: taskmigo-client
+    web:
+      name: taskmigo-web
+```
+
+The listeners of a Gateway in another namespace must allow routes from the Taskmigo namespace.
+
+## With another proxy
+
+Send these paths to the right service. The longest match wins.
+
+| Path | Service |
+| --- | --- |
+| `/api/auth` | client, port 3000 |
+| `/api`, `/.well-known`, `/oauth2`, `/login`, `/connect`, `/logout`, `/error` | web, port 8080 |
+| everything else | client, port 3000 |
+
+If the proxy keeps idle connections open for more than an hour, raise `client.keepAliveTimeout` above that time. The value is in milliseconds. Otherwise the proxy sometimes answers 503.
+
+## Keep the addresses the same
+
+`web.publicUrl`, `client.publicUrl` and `client.auth.issuer` must match the address people open. A difference between them breaks sign-in.

@@ -1,0 +1,47 @@
+---
+title: Troubleshooting
+description: Find the cause when installing or signing in fails.
+---
+
+## Signing in answers HTTP 503
+
+The applications cannot use Redis. Run these checks from the network of the pods, because Sentinels often announce an address that only their own network can reach.
+
+| Check | Expected result |
+| --- | --- |
+| `redis-cli -u redis://client:PASSWORD@HOST:PORT ping` | `PONG`. Repeat with the user `web` |
+| `ACL LOG`, as administrator | No entry for `web` or `client`. An entry names the missing permission |
+| `CONFIG GET maxmemory-policy`, as administrator | `noeviction` |
+| `INFO replication`, with one server | `role:master` |
+| `SENTINEL GET-MASTER-ADDR-BY-NAME NAME`, at a Sentinel | An address that the pods can reach |
+
+## Signing in fails with an error page
+
+Check that these agree:
+
+- `web.publicUrl`, `client.publicUrl` and `client.auth.issuer` all match the address in the browser.
+- With HTTPS, `client.auth.allowInsecureRequests` is `false` and `client.auth.cookie.secure` is `true`.
+- `/api/auth` goes to the client, and the rest of `/api` goes to web. See [Publish the address](/docs/v0/self-hosting/expose#with-another-proxy).
+
+## The install command fails before any pod starts
+
+The database step failed. Read its log:
+
+```bash
+kubectl -n taskmigo get jobs
+kubectl -n taskmigo logs job/JOB_NAME
+```
+
+Common causes are a wrong database address or password, and a database from another pre-release version.
+
+## The proxy sometimes answers 503
+
+The client closed an idle connection that the proxy tried to reuse. Raise `client.keepAliveTimeout`, as described in [Publish the address](/docs/v0/self-hosting/expose#with-another-proxy).
+
+## The system password in the Secret does not work
+
+`system-user-password` is only the first password. Changing the Secret later does not change the account.
+
+## Report a problem
+
+Open an [issue](https://github.com/taskmigo/taskmigo/issues) with the Git revision you installed, your settings without passwords, and the log of the failing pod.
