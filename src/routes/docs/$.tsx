@@ -79,7 +79,7 @@ type PageData = Awaited<ReturnType<typeof loader>>;
 
 function PageActions({ markdownUrl, githubUrl }: { markdownUrl: string; githubUrl?: string }) {
   return (
-    <div className="flex flex-row gap-2 items-center border-b -mt-4 pb-6">
+    <div className="flex flex-row gap-2 items-center border-b pb-6 [p+&]:-mt-4">
       <MarkdownCopyButton markdownUrl={markdownUrl} />
       {/* Some browsers download .md files, so the page opens as plain text. */}
       <ViewOptionsPopover markdownUrl={`${markdownUrl}.txt`} githubUrl={githubUrl} />
