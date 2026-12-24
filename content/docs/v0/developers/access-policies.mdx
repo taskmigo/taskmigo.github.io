@@ -49,7 +49,20 @@ return true;
 | `request.method`, `request.path`, `request.pathVariables` | both | The request |
 | `object.…` | object | Attributes of the item, as in [filters](/docs/v0/developers/query-language) |
 
-A policy that is invalid or fails counts as a refusal. Taskmigo stores a policy without checking that it works, so test a new statement with an account that has only the new role.
+Taskmigo checks a statement before it stores it. If the path or the policy cannot work, the request fails with 400 and `DOMAIN_BAD_REQUEST`, and the message gives the line and column of the error. A policy that fails later, while a request is decided, counts as a refusal.
+
+<Callout type="warn" title="ENUM fields with several options">
+  `==` and `!=` ignore tickets whose template allows several options in the field. A deny with `object.components == "web"` therefore does not protect them. Write `contains(object.components, "web")`, which works for one and for several options.
+</Callout>
+
+## Test before you create
+
+The [Statement playground](/docs/v0/guide/statement-playground) shows how a draft changes the decision for requests you describe, and creates the statement for the roles you choose. The API offers the same:
+
+- [Evaluate requests with and without a draft](/docs/v0/developers/api-reference/statement-playground/evaluate-hypothetical-requests-with-and-without-a-draft-statement), with up to 50 inputs. Nothing is stored.
+- [Create a statement and add it to roles](/docs/v0/developers/api-reference/statement-playground/create-a-statement-and-add-it-to-roles) in one step. The roles keep the statements they have.
+
+Afterwards, the [ACL log](/docs/v0/guide/acl-log) shows which statement decided a real request.
 
 ## Example: a role that can work with tickets
 

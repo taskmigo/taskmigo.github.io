@@ -1,0 +1,63 @@
+---
+title: Test an access rule
+description: Try a rule on made-up requests, then create it for the roles you choose.
+---
+
+The Statement playground shows what a new rule would change before anyone is affected. "Statement" is the word the playground uses for an access rule. Nothing you test is saved.
+
+You need the System Operator role. Open **Settings**, then **Access rules**, and choose **Statement playground**.
+
+<Screenshot src="/images/v0/statement-playground" alt="The Statement playground with a draft rule and two inputs" />
+
+## Write the draft
+
+1. Choose whether the rule allows or denies, and its scope: Request for the use of an action, Object for the tickets or people it applies to.
+2. Choose the method and enter the **API path** as a [pattern](/docs/v0/developers/access-policies#a-statement). Below it, Taskmigo shows which actions the pattern covers.
+3. Write the **Condition**. Suggestions appear as you type.
+4. Choose **Add Role** for each role that would receive the rule. Without a role, the draft applies to everyone you test.
+
+This draft stops people from changing a high priority ticket that someone else created:
+
+```js
+object.priority == "high" && object.createdBy != principal.id
+```
+
+## Describe the requests
+
+Each input is one request you want to know the answer to. Choose **Add input** and describe it:
+
+```json
+{
+  "user": { "username": "new.developer", "roles": ["developer"], "groups": ["engineering"] },
+  "request": "PATCH /api/v0/tickets/t-42",
+  "template": "bug@2",
+  "object": {
+    "title": "Sign-in fails",
+    "createdBy": "00000000-0000-4000-8000-000000000602",
+    "priority": "high"
+  }
+}
+```
+
+| Key | Meaning |
+| --- | --- |
+| `user` | The username of an existing person, or a made-up person with role and group codes |
+| `request` | The method and path |
+| `object` | The values of the ticket or person. It does not have to exist. Without it, only the use of the action is checked |
+| `template` | Only for suggestions: the ticket type and its version |
+
+**Fill from a Ticket** copies the values of an existing ticket. Set **Expected** to have Taskmigo compare the answer with yours.
+
+## Read the result
+
+Choose **Run all**. For every input you see the decision **Now** and **With the draft**.
+
+<Screenshot src="/images/v0/statement-playground-result" alt="The result: the draft denies a request that is allowed today" lightOnly />
+
+The table lists the rules that cover the action. The one marked **Decides the result** is the reason for the answer. Select a rule to see its condition, the values it compared, and the roles and groups it comes from.
+
+## Create the rule
+
+Choose **Create Statement**, enter a **Code** and choose **Create**. The rule applies at once to everyone who has the chosen roles. If you chose no role, it applies to nobody until you assign it.
+
+The draft and the inputs are gone when you leave the page.

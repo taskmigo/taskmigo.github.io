@@ -14,6 +14,8 @@
     "ticket-types",
     "people",
     "access",
+    "statement-playground",
+    "acl-log",
     "retention-and-audit"
   ]
 }

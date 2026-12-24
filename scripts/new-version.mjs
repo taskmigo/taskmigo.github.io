@@ -1,10 +1,10 @@
-// Starts the docs of a new major version from the latest one: pnpm version:new v1 1.0.0
+// Starts the docs of a new major version from the latest one: pnpm version:new v1 1.0.0 v1.0.0
 import { cp, glob, readFile, stat, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 
-const [id, product] = process.argv.slice(2);
-if (!/^v\d+$/.test(id ?? '') || !product) {
-  console.error('Usage: pnpm version:new <version> <product version>, for example: pnpm version:new v1 1.0.0');
+const [id, product, ref] = process.argv.slice(2);
+if (!/^v\d+$/.test(id ?? '') || !product || !ref) {
+  console.error('Usage: pnpm version:new <version> <product version> <branch or tag>, for example: pnpm version:new v1 1.0.0 v1.0.0');
   process.exit(1);
 }
 
@@ -17,7 +17,6 @@ if (await stat(`content/docs/${id}`).catch(() => undefined)) {
 
 await cp(`content/docs/${from}`, `content/docs/${id}`, { recursive: true });
 await cp(`public/images/${from}`, `public/images/${id}`, { recursive: true });
-await cp(`openapi/${from}.yaml`, `openapi/${id}.yaml`);
 
 // Links and images of the copy stay within the new version.
 for await (const file of glob('**/*.{md,mdx,json}', { cwd: `content/docs/${id}` })) {
@@ -32,9 +31,9 @@ const metaPath = `content/docs/${id}/meta.json`;
 const meta = JSON.parse(await readFile(metaPath, 'utf8'));
 await writeFile(metaPath, `${JSON.stringify({ ...meta, title: id, description: `Taskmigo ${product}` }, null, 2)}\n`);
 
-registry.versions.unshift({ id, product });
+registry.versions.unshift({ id, product, ref, documented: registry.versions.find((version) => version.id === from).documented });
 registry.latest = id;
 await writeFile('versions.json', `${JSON.stringify(registry, null, 2)}\n`);
 
 console.log(`Created ${id} from ${from} and made it the latest version.
-Next: update the text in content/docs/${id}, then run: pnpm openapi:sync ${id} <git ref of the product>`);
+Next: update the text in content/docs/${id}. If the "ref" of ${from} in versions.json is a branch, change it to the last tag of ${from}.`);

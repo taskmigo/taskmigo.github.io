@@ -91,6 +91,19 @@ pnpm dev
 
 Open `http://localhost:3000`, choose **Open workspace** and sign in as `system` with the password `taskmigo`. The API reference is at `http://localhost:8080/api/docs`.
 
+## Browse the UI components
+
+Storybook shows the shared components in both themes, without a server or database:
+
+```bash
+cd client
+pnpm storybook
+```
+
+It opens at `http://localhost:6006`.
+
+## Start over
+
 To start over with an empty database, run `docker compose down -v` and repeat the first step.
 
 ## If something fails

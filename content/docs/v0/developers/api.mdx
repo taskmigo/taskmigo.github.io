@@ -46,6 +46,10 @@ Every response has the same shape:
 
 Creating something answers 201, with its address in the `Location` header.
 
+## Request ID
+
+Every response, including an error, has an `X-Request-Id` header. Log it in your code: a System Operator can find the request in the [ACL log](/docs/v0/guide/acl-log) with it. Taskmigo ignores an ID that you send.
+
 ## Errors
 
 | Status | `error.code` | Meaning |
@@ -53,6 +57,7 @@ Creating something answers 201, with its address in the `Location` header.
 | 400 | `MALFORMED_REQUEST` | The body is not valid JSON |
 | 400 | `INVALID_FILTER`, `INVALID_SORT` | `filterBy` or `sortBy` is not valid |
 | 400 | `INVALID_REQUEST` | The values do not fit the ticket's template |
+| 400 | `DOMAIN_BAD_REQUEST` | The values break a rule of Taskmigo, such as an access statement that cannot work |
 | 401 | | The token is missing or no longer valid |
 | 403 | `FORBIDDEN` | No rule allows it, or one denies it |
 | 404 | `NOT_FOUND` | It does not exist, or you may not see it |
@@ -78,7 +83,7 @@ curl -X POST https://taskmigo.example/api/v0/tickets \
   }'
 ```
 
-Find the identifier with [List ticket types](/docs/v0/developers/api-reference/ticket-type/list-ticket-types). The keys in `customFields` are the keys of your [ticket fields](/docs/v0/guide/ticket-fields).
+Find the identifier with [List ticket types](/docs/v0/developers/api-reference/ticket-type/list-ticket-types). The keys in `customFields` are the keys of your [ticket fields](/docs/v0/guide/ticket-fields). For an ENUM field, send the key of the option. If the field accepts several, send a list, such as `"components": ["web", "mobile"]`.
 
 If your code collected values for a certain template version, send its identifier as `expectedTemplateVersionId`. The request then fails with 409 instead of using a newer version.
 

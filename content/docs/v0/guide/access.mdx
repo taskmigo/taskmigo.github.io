@@ -17,14 +17,20 @@ A rule has one of two scopes. **Request** rules decide whether an action may be 
 
 | Role | What it is for |
 | --- | --- |
-| **System Operator** | Runs the installation. Sees everything, including the `system` account, all ticket history and the rules that apply to each person. |
+| **System Operator** | Runs the installation. Sees everything, including the `system` account, all ticket history, the rules that apply to each person and the ACL log. Can test and create rules in the workspace. |
 | **Administrator** | Manages the workspace: tickets, types, fields and people. Does not see the `system` account, and sees ticket history only for tickets they created. |
 | **Basic User** | Allows people to see the history of tickets they created. It gives no other access. |
 
 <Callout title="Basic User is not enough to work with tickets">
-  Someone who has only Basic User cannot list or create tickets. To give a team that access, add rules and a role through the API. [Access policies](/docs/v0/developers/access-policies) has a complete example.
+  Someone who has only Basic User cannot list or create tickets. To give a team that access, create a role through the API and add rules to it. [Access policies](/docs/v0/developers/access-policies) has a complete example.
 </Callout>
 
-## View roles and rules
+## View and change access
 
-Open **Settings**, then **Roles** or **Access rules**. In v0 both lists are read-only. Creating roles and rules in the workspace is tracked in [issue 449](https://github.com/taskmigo/taskmigo/issues/449).
+Open **Settings**, then **Roles** or **Access rules**, to see what exists.
+
+| You want to | Use |
+| --- | --- |
+| Create a rule and add it to roles | The [Statement playground](/docs/v0/guide/statement-playground) |
+| Find out why a request was refused | The [ACL log](/docs/v0/guide/acl-log) |
+| Create a role, take a rule away from a role, or delete a rule | The [API](/docs/v0/developers/access-policies). [Issue 449](https://github.com/taskmigo/taskmigo/issues/449) tracks the screens |

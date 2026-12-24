@@ -1,0 +1,42 @@
+---
+title: Logs and private data
+description: Request IDs, the ACL log and what Taskmigo masks.
+---
+
+## Follow a request
+
+Every answer of the API has an `X-Request-Id` header, and error messages in the workspace show the same ID. The web application writes it on each log line of that request, so you can search for it:
+
+```bash
+kubectl -n taskmigo logs -l app.kubernetes.io/component=web --tail=-1 | grep REQUEST_ID
+```
+
+## The ACL log
+
+Taskmigo stores in PostgreSQL why each request was allowed or refused. System Operators [read it in the workspace](/docs/v0/guide/acl-log). Entries are written in the background, so recording does not delay the answer.
+
+| Variable | Application | Default | Meaning |
+| --- | --- | --- | --- |
+| `TASKMIGO_ACL_LOG_RECORDING` | web | `true` | Whether requests are recorded |
+| `TASKMIGO_ACL_LOG_RETENTION` | worker | `30d` | How long entries are kept |
+
+The chart has no setting of its own for them. Use `extraEnv`:
+
+```yaml title="values.yaml"
+web:
+  extraEnv:
+    - name: TASKMIGO_ACL_LOG_RECORDING
+      value: "true"
+worker:
+  extraEnv:
+    - name: TASKMIGO_ACL_LOG_RETENTION
+      value: 14d
+```
+
+The log grows with the number of requests. Choose a shorter period to keep the database small.
+
+## What is masked
+
+Before Taskmigo writes to the audit history, the ticket history or the ACL log, it replaces passwords, tokens, keys, email addresses and phone numbers with a mask such as `[masked:token]`.
+
+Masking looks at names first, and then for known patterns inside other text. A secret in a form it does not know can remain, so ask people not to write passwords into tickets. The tickets themselves are never changed.
