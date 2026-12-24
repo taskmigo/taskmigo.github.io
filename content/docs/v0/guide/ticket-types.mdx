@@ -22,7 +22,7 @@ So you can add a required field today without breaking last year's tickets, and 
 3. Under **Initial template**, add the fields you want. You can leave it empty.
 4. Choose **Create ticket type**.
 
-For each field you can change the label, make it required and set limits. An ENUM field needs options, because without them no value is accepted.
+For each field you can change the label and its translations, make it required and set limits. An ENUM field also needs [options](#options-of-an-enum-field).
 
 ## Change the fields of a type
 
@@ -36,7 +36,7 @@ Open the type, go to **Templates** and choose **Create new version**. The editor
 </Step>
 <Step>
 
-Add or remove fields. Select a field to edit its label and rules.
+Choose **Add field** to add one or more fields. Select a field in the list to change its label, translations and rules, or to remove it.
 
 </Step>
 <Step>
@@ -56,6 +56,18 @@ Choose **Activate version**. The new version is active immediately, and it canno
 If a colleague activated a version while you were editing, Taskmigo keeps your draft and asks you to review their version first.
 
 To see an earlier version, select it in **Version history**.
+
+## Options of an ENUM field
+
+Each option has a **Key** and an **English label**. People see the label. The key is stored on tickets and used in [filters](/docs/v0/guide/filter-expressions).
+
+- Translate the options under **Translations**, together with the label of the field.
+- **Allow multiple selections** lets people choose several options on one ticket.
+- Once a version is active, the keys of its options are permanent. Labels can still change in a new version.
+- Removing an option affects new tickets only. Existing tickets keep it.
+- To bring back a removed option, enter its key again and choose **Reuse option**.
+
+Without options, a ticket cannot have a value in this field.
 
 ## Change the color and icon
 

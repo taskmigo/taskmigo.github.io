@@ -35,10 +35,11 @@ Your own fields use their key. A field with the key `estimate` is `object.estima
 
 | Write | Meaning | Works with |
 | --- | --- | --- |
-| `==` | equal | every field |
-| `!=` | not equal | every field |
+| `==` | equal | every field, except [several options](#fields-with-several-options) |
+| `!=` | not equal | every field, except [several options](#fields-with-several-options) |
 | `>` `>=` `<` `<=` | greater, less | numbers, dates and times |
 | `contains(object.title, "login")` | contains the text | title, status and text fields |
+| `contains(object.components, "web")` | has the option | ENUM fields |
 
 Put the field on the left and the value on the right. You cannot compare two fields with each other.
 
@@ -54,6 +55,18 @@ Put the field on the left and the value on the right. You cannot compare two fie
 | No value | `null` |
 
 Status is matched exactly, so `"open"` does not find tickets with the status "Open".
+
+Options are written with their key, which can differ from the label you see on the ticket. The key is the same in every language. The suggestions list the keys.
+
+## Fields with several options
+
+A ticket type can let people choose several options in one ENUM field. For such a field, use `contains`:
+
+```js
+contains(object.components, "web")
+```
+
+It finds tickets that have this option, alone or among others. `==` and `!=` only look at fields with a single option, so they skip tickets where several can be chosen.
 
 ## Combine conditions
 

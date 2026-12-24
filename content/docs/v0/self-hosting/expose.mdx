@@ -56,7 +56,7 @@ Send these paths to the right service. The longest match wins.
 | Path | Service |
 | --- | --- |
 | `/api/auth` | client, port 3000 |
-| `/api`, `/.well-known`, `/oauth2`, `/login`, `/connect`, `/logout`, `/error` | web, port 8080 |
+| `/api`, `/.well-known`, `/oauth2`, `/login`, `/change-password`, `/connect`, `/logout`, `/error` | web, port 8080 |
 | everything else | client, port 3000 |
 
 If the proxy keeps idle connections open for more than an hour, raise `client.keepAliveTimeout` above that time. The value is in milliseconds. Otherwise the proxy sometimes answers 503.

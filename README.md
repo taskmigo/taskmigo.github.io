@@ -19,6 +19,7 @@ Before you open a pull request:
 pnpm build
 pnpm types:check
 pnpm links:check   # links, images and headings of the built pages
+pnpm labels:check  # buttons and menus that the guide names exist in the interface
 pnpm preview       # serves the build the way GitHub Pages does
 ```
 
@@ -33,7 +34,18 @@ A push to `main` publishes the site through `.github/workflows/pages.yaml`.
 | `versions.json`        | The versions, the latest one and the product revision of each        |
 | `src/routes/index.tsx` | Landing page                                                         |
 
-Screenshots come from the approved images in `docs/design/screens/` of the product repository.
+Screenshots are the approved images in `docs/design/screens/` of the product repository. `/images/<vN>/<screen>` shows the image of the screen with that name. Do not edit or add images by hand.
+
+## Keep up with the product
+
+`documented` in `versions.json` is the product commit that the pages of a version describe. With a checkout of the product beside this one, or at `TASKMIGO_DIR`:
+
+```bash
+pnpm sync:status    # what changed in the product since that commit
+pnpm sync:screens   # copies the approved screenshots that the pages use
+```
+
+The [sync-docs skill](.claude/skills/sync-docs/SKILL.md) describes the whole procedure. In Claude Code, run `/sync-docs`.
 
 ## Versions
 

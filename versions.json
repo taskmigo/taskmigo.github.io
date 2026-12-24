@@ -1,4 +1,12 @@
 {
   "latest": "v0",
-  "versions": [{ "id": "v0", "product": "0.1.0-SNAPSHOT", "ref": "next", "note": "Pre-release" }]
+  "versions": [
+    {
+      "id": "v0",
+      "product": "0.1.0-SNAPSHOT",
+      "ref": "next",
+      "documented": "5652e0acec437969fb99c0793cee3d8266d8808e",
+      "note": "Pre-release"
+    }
+  ]
 }

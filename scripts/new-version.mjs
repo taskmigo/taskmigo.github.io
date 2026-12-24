@@ -31,7 +31,7 @@ const metaPath = `content/docs/${id}/meta.json`;
 const meta = JSON.parse(await readFile(metaPath, 'utf8'));
 await writeFile(metaPath, `${JSON.stringify({ ...meta, title: id, description: `Taskmigo ${product}` }, null, 2)}\n`);
 
-registry.versions.unshift({ id, product, ref });
+registry.versions.unshift({ id, product, ref, documented: registry.versions.find((version) => version.id === from).documented });
 registry.latest = id;
 await writeFile('versions.json', `${JSON.stringify(registry, null, 2)}\n`);
 

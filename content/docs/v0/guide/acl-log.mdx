@@ -1,0 +1,46 @@
+---
+title: Find out why access was refused
+description: Look up a request in the ACL log and see which rule decided it.
+---
+
+Taskmigo records every request that access rules decided, whether it was allowed or refused. Use the ACL log when someone asks why they cannot open or change something.
+
+You need the System Operator role, because the log shows the rules of every person.
+
+## Start from the Request ID
+
+An error message ends with a Request ID. It does not say why the request was refused. The person who sees it copies the ID and sends it to you.
+
+1. Open **Settings**, then **ACL log**.
+2. Open **Filter**, enter the ID under Request ID and choose **Apply**.
+3. Select the request.
+
+<Screenshot src="/images/v0/acl-log" alt="The ACL log with the person, the action, the result and the time of each request" />
+
+Without an ID, filter by **Actor**, API or **Result**.
+
+## Read the answer
+
+The page of a request shows who sent it and what they sent. The rules are below, in two steps:
+
+<Screenshot src="/images/v0/acl-log-statements" alt="A request that could be sent, but was refused because of the ticket" lightOnly />
+
+1. **Calling the API**: may this person use the action at all?
+2. **Access to the data**: may they use it on this ticket or person?
+
+Each step has its own result, and **Decides the result** marks the rule behind it. If a step was refused and no rule is marked, no rule allowed it: the person lacks a rule or role that does.
+
+For a list, the second step shows the conditions that decide which entries the person sees.
+
+**Did not take part** has the person's other rules, each with the reason why it did not matter.
+
+Select a rule to see its condition, the values it compared, and the roles and groups it comes from. You see the rule as it was at that moment, even if it has been changed or deleted since.
+
+## What the log keeps
+
+- Entries are deleted after 30 days, unless the operator of your installation [chose another period](/docs/v0/self-hosting/logs#the-acl-log).
+- Passwords, tokens, cookie values, email addresses and phone numbers are masked. Free text in a request is hidden.
+- When a deleted person is [erased](/docs/v0/guide/retention-and-audit), their name disappears from the log too.
+- Requests without a sign-in are not recorded, because no rule was consulted.
+
+To test a fix before you make it, use the [Statement playground](/docs/v0/guide/statement-playground).

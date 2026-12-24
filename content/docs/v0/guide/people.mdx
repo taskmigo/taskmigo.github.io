@@ -14,9 +14,20 @@ Open **People** in the sidebar. Your own account is not in the list, because you
 3. Choose **Add groups** and **Add roles** to give access. Without either, the person can do nothing.
 4. Choose **Add person**.
 
-<Callout title="They cannot sign in yet">
-  Adding a person does not create a password, and v0 has no screen to set one. [Issue 454](https://github.com/taskmigo/taskmigo/issues/454) tracks this.
-</Callout>
+The new person has no password yet, so they cannot sign in until you set one.
+
+## Set a password
+
+<Screenshot src="/images/v0/person-set-password" alt="The Set password dialog with the option for a temporary password" />
+
+1. Open the person and choose **Set password**.
+2. Enter the new password twice. It needs at least 15 characters. Very long passwords are refused.
+3. Keep **Temporary password** selected if the person should choose their own the next time they sign in.
+4. Choose **Set password**, and give the password to the person in a safe way. Taskmigo does not send it.
+
+This also helps someone who forgot their password. The old password stops working, and the person is signed out everywhere.
+
+You need the Administrator or System Operator role. The button is missing for people whose password you cannot set, such as deleted people and the `system` account.
 
 ## See what a person has access to
 

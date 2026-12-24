@@ -15,7 +15,7 @@ curl -G https://taskmigo.example/api/v0/tickets \
 
 ## filterBy
 
-- Compare a field with a value: `==`, `!=`, `>`, `>=`, `<`, `<=`, or `contains(field, "text")`.
+- Compare a field with a value: `==`, `!=`, `>`, `>=`, `<`, `<=`, or `contains(field, "text")`. For ENUM fields, `contains` looks for [one option](/docs/v0/guide/filter-expressions#fields-with-several-options).
 - Combine comparisons with `&&`, `||` and parentheses.
 - `true` matches everything, which is also what a missing filter does. `false` matches nothing.
 
@@ -37,8 +37,9 @@ Each list has its own fields. All of them support `==` and `!=`.
 | People | `username`, `firstName`, `lastName` | `retainedAt` | `id`, `status` |
 | Groups, roles | `code`, `displayName`, `description` | | `id` |
 | Statements | `code`, `description`, `method`, `path` | | `id` |
+| ACL log | `actorName`, `actorUsername`, `method`, `path` | `occurredAt`, `status` | `id`, `actorId`, `allowed` |
 
-You can sort by the same fields, except `id`, `ticketTypeId` and `createdBy` of tickets.
+You can sort by the same fields, except `id`, `ticketTypeId` and `createdBy` of tickets and `actorId` of the ACL log.
 
 Ticket fields that your workspace defines are available for tickets too, including archived ones. To get the exact list for the current user, call [the schema operation](/docs/v0/developers/api-reference/language/describe-the-effective-query-schema-for-an-authorized-list-operation).
 

@@ -9,6 +9,9 @@
     "preview": "node scripts/preview.mjs",
     "types:check": "tsc --noEmit",
     "links:check": "node scripts/check-links.mjs",
+    "labels:check": "node scripts/check-labels.mjs",
+    "sync:status": "node scripts/sync-status.mjs",
+    "sync:screens": "node scripts/sync-screens.mjs",
     "version:new": "node scripts/new-version.mjs"
   },
   "dependencies": {

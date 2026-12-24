@@ -51,6 +51,17 @@ const versionsOfBug = [
   },
 ];
 
+/** The two steps in which the ACL log explains a request. */
+const decisionSteps = [
+  { step: 'Calling the API', allowed: true, rule: 'ticket_update_request', reason: 'Ada may edit tickets.' },
+  {
+    step: 'Access to the data',
+    allowed: false,
+    rule: 'ticket_high_priority_locked',
+    reason: 'Only the creator may change a high priority ticket, and someone else created this one.',
+  },
+];
+
 const guides = [
   {
     title: 'Use Taskmigo',
@@ -83,6 +94,20 @@ const guides = [
     ],
   },
 ] as const;
+
+function Decision({ allowed }: { allowed: boolean }) {
+  return (
+    <span
+      className={`rounded-md px-2 py-0.5 text-sm font-medium ${
+        allowed
+          ? 'bg-green-100 text-green-900 dark:bg-green-950 dark:text-green-200'
+          : 'bg-red-100 text-red-900 dark:bg-red-950 dark:text-red-200'
+      }`}
+    >
+      {allowed ? 'Allowed' : 'Not allowed'}
+    </span>
+  );
+}
 
 function Home() {
   const version = versions.find(({ id }) => id === latestVersion);
@@ -128,7 +153,8 @@ function Home() {
           </h2>
           <p className="mt-4 max-w-[62ch] leading-relaxed text-fd-muted-foreground">
             Each kind of ticket has a template that lists its fields. Changing the template creates a new version for
-            new tickets. Every existing ticket keeps the fields, labels and rules it was written with.{' '}
+            new tickets. Every existing ticket keeps the fields, labels and rules it was written with. Labels can be in
+            English, Vietnamese and Japanese, so everyone reads the same ticket in their own language.{' '}
             <DocsLink to="guide/ticket-types" className={textLink}>
               How templates work
             </DocsLink>
@@ -183,6 +209,46 @@ function Home() {
               </div>
             ))}
           </dl>
+        </section>
+
+        <section className="grid gap-8 border-t py-14 sm:py-20 lg:grid-cols-[7fr_5fr] lg:gap-14">
+          <div className="self-start overflow-hidden rounded-xl border max-lg:order-last">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b bg-fd-card p-5">
+              <p className="min-w-0 font-medium">Ada edits a high priority ticket</p>
+              <Decision allowed={false} />
+            </div>
+            <ol className="divide-y">
+              {decisionSteps.map(({ step, allowed, rule, reason }, index) => (
+                <li key={step} className="p-5">
+                  <div className="flex flex-wrap items-center gap-3">
+                    <span className="font-medium">
+                      {index + 1}. {step}
+                    </span>
+                    <Decision allowed={allowed} />
+                  </div>
+                  <p className="mt-3 font-mono text-sm break-words">{rule}</p>
+                  <p className="mt-1 text-sm text-fd-muted-foreground">{reason}</p>
+                </li>
+              ))}
+            </ol>
+          </div>
+          <div>
+            <h2 className="text-3xl font-semibold leading-tight tracking-[-0.03em] text-balance sm:text-4xl">
+              When the answer is no, see why.
+            </h2>
+            <p className="mt-4 leading-relaxed text-fd-muted-foreground">
+              Every decision is recorded with the rule behind it and the values it compared. Before you add a rule, test
+              it on requests you make up and see what would change.
+            </p>
+            <p className="mt-4 flex flex-wrap gap-x-6 gap-y-2">
+              <DocsLink to="guide/acl-log" className={textLink}>
+                Look up a decision
+              </DocsLink>
+              <DocsLink to="guide/statement-playground" className={textLink}>
+                Test an access rule
+              </DocsLink>
+            </p>
+          </div>
         </section>
 
         <section className="border-t py-14 sm:py-20">

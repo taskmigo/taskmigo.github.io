@@ -12,8 +12,9 @@ You need a role that may manage ticket settings. Open **Settings**, then **Ticke
 <Screenshot src="/images/v0/ticket-field-create" alt="The Create ticket field form for a number field named Estimated hours" />
 
 1. Choose **Create ticket field**.
-2. Enter a **Key**, a **Name** and a **Data type**.
-3. Choose **Create ticket field**.
+2. Enter a **Key**, a **Data type** and an English **Field label**, which is the name people see.
+3. Under **Translations**, choose **Manage** to add the label in other languages. You can do this later.
+4. Choose **Create ticket field**.
 
 The key and the data type are permanent, so choose them with care. The key is what people type in [filter expressions](/docs/v0/guide/filter-expressions). It starts with a letter and continues with letters, digits or underscores, for example `estimatedHours`.
 
@@ -28,12 +29,22 @@ A new field does not appear on tickets yet. Add it to a [ticket type](/docs/v0/g
 | BOOLEAN | Yes or No | None |
 | DATE | A calendar date | Earliest and latest date |
 | DATETIME | A date and time | Earliest and latest time |
-| ENUM | One of a list of options | The options |
+| ENUM | One or several of a list of options | The options, and whether several can be chosen |
 | UUID | An identifier from another system | None |
 
-## Rename a field
+## Translate a label
 
-Select the field, change **Name** and choose **Save changes**. Ticket types that already use the field keep the label they have.
+<Screenshot src="/images/v0/ticket-field-translations" alt="The Translations panel with the Vietnamese label of a field" />
+
+People see labels in the [language of their account](/docs/v0/guide/account#language). Where a translation is missing, they see the English label.
+
+1. Open the field and choose **Manage** beside **Translations**.
+2. Select a language and enter the text beside the English one.
+3. Choose **Done**, then **Save changes**.
+
+## Change a label
+
+Select the field, change **Field label** and choose **Save changes**. Ticket types that already use the field keep the labels they have, in every language. To change those, [create a new version](/docs/v0/guide/ticket-types#change-the-fields-of-a-type) of their template.
 
 ## Archive a field
 

@@ -9,7 +9,7 @@ Taskmigo runs on Kubernetes and is installed with a Helm chart. The chart starts
 | --- | --- |
 | **client** | Serves the web interface and keeps browsers signed in |
 | **web** | Serves the REST API and the sign-in page |
-| **worker** | Runs background work, such as erasing deleted people |
+| **worker** | Runs background work, such as erasing deleted people and old log entries |
 | **migration** | Prepares the database before each install or upgrade, then exits |
 | PostgreSQL | Stores all data. Not part of the chart |
 | Redis | Shares sign-ins between the client and web pods. Not part of the chart |
