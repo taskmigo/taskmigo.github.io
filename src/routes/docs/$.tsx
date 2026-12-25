@@ -56,6 +56,7 @@ const loader = createServerFn({
       title: page.data.title ?? '',
       description: page.data.description,
       imageUrl: getPageImageUrl(page).url,
+      markdownUrl: `${page.url}.md`,
     };
 
     if ('getOpenAPIPageProps' in page.data && typeof page.data.getOpenAPIPageProps === 'function') {
@@ -71,11 +72,20 @@ const loader = createServerFn({
       ...shared,
       type: 'docs' as const,
       path: page.path,
-      markdownUrl: `${page.url}.md`,
     };
   });
 
 type PageData = Awaited<ReturnType<typeof loader>>;
+
+function PageActions({ markdownUrl, githubUrl }: { markdownUrl: string; githubUrl?: string }) {
+  return (
+    <div className="flex flex-row gap-2 items-center border-b pb-6 [p+&]:-mt-4">
+      <MarkdownCopyButton markdownUrl={markdownUrl} />
+      {/* Some browsers download .md files, so the page opens as plain text. */}
+      <ViewOptionsPopover markdownUrl={`${markdownUrl}.txt`} githubUrl={githubUrl} />
+    </div>
+  );
+}
 
 function Content({ data }: { data: Extract<PageData, { type: 'docs' }> }) {
   const page = docsClient.getPage(data.path);
@@ -88,13 +98,10 @@ function Content({ data }: { data: Extract<PageData, { type: 'docs' }> }) {
     <DocsPage toc={toc}>
       <DocsTitle>{data.title}</DocsTitle>
       <DocsDescription>{data.description}</DocsDescription>
-      <div className="flex flex-row gap-2 items-center border-b -mt-4 pb-6">
-        <MarkdownCopyButton markdownUrl={data.markdownUrl} />
-        <ViewOptionsPopover
-          markdownUrl={data.markdownUrl}
-          githubUrl={`https://github.com/${gitConfig.user}/${gitConfig.repo}/blob/${gitConfig.branch}/content/docs/${encodeURI(data.path)}`}
-        />
-      </div>
+      <PageActions
+        markdownUrl={data.markdownUrl}
+        githubUrl={`https://github.com/${gitConfig.user}/${gitConfig.repo}/blob/${gitConfig.branch}/content/docs/${encodeURI(data.path)}`}
+      />
       <DocsBody>
         <MDX components={useMDXComponents()} />
       </DocsBody>
@@ -109,6 +116,7 @@ function Page() {
     return (
       <DocsPage full>
         <DocsTitle>{data.title}</DocsTitle>
+        <PageActions markdownUrl={data.markdownUrl} />
         <DocsBody>
           <OpenAPIPage {...(JSON.parse(data.props) as OpenAPIPageProps)} />
         </DocsBody>
