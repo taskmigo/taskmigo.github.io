@@ -54,6 +54,31 @@ Select them in the list and choose **Delete**. If some deletions fail, the other
 
 ## Groups
 
-**Groups** lists the groups with their code and description. A group can contain other groups and can carry roles, which every member receives.
+A group can contain other groups and can carry roles, which every member receives. Open **Groups** in the sidebar. You need the Administrator or System Operator role to change them.
 
-In v0 you can view groups but not create or edit them in the workspace. Use the [API](/docs/v0/developers/api-reference/group/create-a-group) to create one.
+<Screenshot src="/images/v0/groups" alt="The Groups list with names, codes and descriptions" />
+
+### Add a group
+
+1. Choose **Add group**.
+2. Enter a **Name** and a **Code**. The code cannot be changed later.
+3. Choose **Add child groups** and **Add roles** if you want to. You can do this later.
+4. Choose **Add group**.
+
+To put people in the group, [change each person](#change-a-person).
+
+### Change a group
+
+1. Select the name of the group and choose **Edit**.
+2. Change the name, the description, the child groups or the roles.
+3. Choose **Save changes**, check the list, then choose **Confirm and save**.
+
+<Screenshot src="/images/v0/group-details" alt="A group with its details and the roles and child groups it has" />
+
+A group cannot contain itself, directly or through other groups.
+
+### Delete groups
+
+Select them in the list and choose **Delete**. People, child groups and roles stay, but people lose the roles they only had through these groups. This cannot be undone.
+
+A group marked **Built-in** was installed with Taskmigo. You can assign it, but not change or delete it.

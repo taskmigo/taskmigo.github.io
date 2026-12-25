@@ -30,9 +30,22 @@ In visual mode:
 
 Markdown that the visual editor does not support is kept as text. Raw HTML is shown as text, and images appear as links rather than being loaded.
 
+### Add a table
+
+In visual mode, type `/table` on an empty line, then choose the number of columns and rows. You can also paste a Markdown table. Use **Table actions** to add or delete rows and columns, align a column, or delete the table. `Tab` and `Shift+Tab` move between cells.
+
+## Enter a date and time
+
+A date and time has one input for the date and one for the time. Fill in both. The name of your [time zone](/docs/v0/guide/account#time-zone) and the offset are shown below them.
+
+<Screenshot src="/images/v0/ticket-date-time-edit" alt="Date and time fields, one with a repeated time and one with a time that does not exist" />
+
+- When clocks jump forward, some times do not exist. Taskmigo refuses them and tells you which.
+- When clocks go back, a time occurs twice. Choose which of the two offsets you mean.
+
 ## Read a ticket
 
-<Screenshot src="/images/v0/ticket-detail" alt="A ticket with its description, properties and history" />
+<Screenshot src="/images/v0/ticket-detail" alt="A ticket with its description, properties and discussions" />
 
 Select a title in the list to open the ticket. It opens read-only. An em dash (—) means that a field has no value, which is different from `0` or **No**.
 
@@ -48,12 +61,28 @@ Clearing an optional field removes its value. A required field cannot be cleared
 
 <Screenshot src="/images/v0/unsaved-changes" alt="The question Leave without saving? with Keep editing and Discard changes" />
 
-If you follow a link, go back or sign out while a form has unsaved changes, Taskmigo asks first. **Keep editing** returns to the form with everything you entered. **Discard changes** leaves the page. Forms for people, ticket types and ticket fields do the same.
+If you follow a link, go back or sign out while a form has unsaved changes, Taskmigo asks first. **Keep editing** returns to the form with everything you entered. **Discard changes** leaves the page. Forms for people, groups, roles, ticket types and ticket fields do the same, and so do texts you have not sent in a discussion.
 
 When you close or reload the tab, the browser asks instead. Browsers on iPhone and iPad cannot do that, so save before you close the tab there.
 
+## Discuss a ticket
+
+**Discussions**, below the description, holds one conversation per topic. Anyone who may see the ticket and has [access to discussions](/docs/v0/developers/access-policies#example-a-role-that-can-work-with-tickets) can take part, also without permission to edit the ticket.
+
+<Screenshot src="/images/v0/ticket-discussions" alt="The list of discussions with their authors, latest activity and number of comments" />
+
+1. Choose **New discussion**.
+2. Enter a **Title** of up to 200 characters and a **Description** of up to 10,000, written like a ticket description.
+3. Choose **Create discussion**.
+
+To answer, open a discussion, choose **Write a comment**, then **Comment**. Comments are listed oldest first. The list of discussions puts the one with the latest activity first.
+
+<Screenshot src="/images/v0/ticket-discussion-detail" alt="A discussion with its description and three comments" />
+
+You cannot edit or delete a discussion or a comment, reply to a single comment or close a discussion. [Issue 570](https://github.com/taskmigo/taskmigo/issues/570) tracks these. If sending fails without an answer, check the list before you send again, so that the text is not added twice.
+
 ## See what changed
 
-**History** below the description lists every change, newest first. Select an entry to see each field before and after. Passwords, tokens and email addresses are masked in the history, even when the ticket itself shows them.
+The **History** tab, beside **Discussions**, lists every change, newest first. Select an entry to see each field before and after. Passwords, tokens and email addresses are masked in the history, even when the ticket itself shows them.
 
 You can see the history of tickets you created. For other tickets, Taskmigo says that you cannot view the history, even when you can read or edit the ticket. Only accounts with the System Operator role see the history of every ticket.

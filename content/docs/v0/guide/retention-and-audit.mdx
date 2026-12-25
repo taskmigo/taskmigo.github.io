@@ -7,7 +7,7 @@ description: What Taskmigo keeps after a person is deleted, and where to see cha
 
 1. The person loses all access at once.
 2. Their profile is kept for the retention period, and their status is RETAINED. A retained person cannot be edited or restored.
-3. When the period ends, Taskmigo erases the username, names and email addresses. This runs every hour.
+3. When the period ends, Taskmigo erases the username, names, email addresses and account settings, such as the language and time zone. This runs every hour.
 
 Tickets and history stay. The name also disappears from the [ACL log](/docs/v0/guide/acl-log). Where the person's name would appear in history, it says "Unknown user" from then on.
 
@@ -19,7 +19,7 @@ In v0 you change it through the [API](/docs/v0/developers/api-reference/configur
 
 ## Audit history
 
-**Settings**, then **Audit history**, lists changes to people, newest first: when it happened, which person and which action. It is available to accounts that may see every person without exception.
+**Settings**, then **Audit history**, lists changes to people, newest first: when it happened, which person and which action. Changes to groups and roles are recorded too, but this list shows only people. It is available to accounts that may see every person without exception.
 
 Passwords, tokens, email addresses and phone numbers do not appear in a history. Taskmigo shows that such a value changed, but not the value.
 

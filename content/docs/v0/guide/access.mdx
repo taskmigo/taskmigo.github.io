@@ -22,15 +22,42 @@ A rule has one of two scopes. **Request** rules decide whether an action may be 
 | **Basic User** | Allows people to see the history of tickets they created. It gives no other access. |
 
 <Callout title="Basic User is not enough to work with tickets">
-  Someone who has only Basic User cannot list or create tickets. To give a team that access, create a role through the API and add rules to it. [Access policies](/docs/v0/developers/access-policies) has a complete example.
+  Someone who has only Basic User cannot list or create tickets. To give a team that access, create rules and a role that holds them. [Access policies](/docs/v0/developers/access-policies) has a complete example.
 </Callout>
 
 ## View and change access
 
 Open **Settings**, then **Roles** or **Access rules**, to see what exists.
 
+### Add or change a role
+
+You need the Administrator or System Operator role.
+
+<Screenshot src="/images/v0/role-create" alt="The Add role form with details, child roles and statements" />
+
+1. In **Roles**, choose **Add role**, or select a role and choose **Edit**.
+2. Enter a **Name** and, for a new role, a **Code** of 6 to 200 letters, digits, spaces, `_` or `-`. The code cannot be changed later.
+3. Choose **Add child roles** and **Add statements**. A statement is one access rule.
+4. Choose **Add role**, or **Save changes** and then **Confirm and save**.
+
+Give the role to people or groups under [People and groups](/docs/v0/guide/people).
+
+### Give the System Operator role
+
+Only a System Operator can give this role to someone who does not have it, directly or through a role or group that brings it. Others see that they are not allowed, and nothing is saved.
+
+Installed rules of the Administrator and Basic User roles enforce this. An account that has neither role, but has your own rules for changing people, groups or roles, is not covered.
+
+### Delete roles
+
+Select them in the list and choose **Delete**. People and groups lose the access that these roles give them. Child roles and statements stay. This cannot be undone.
+
+Installed roles are marked **Built-in**. You can assign them, but not change or delete them. Put access that differs from them in a role of your own.
+
+### Other tasks
+
 | You want to | Use |
 | --- | --- |
 | Create a rule and add it to roles | The [Statement playground](/docs/v0/guide/statement-playground) |
 | Find out why a request was refused | The [ACL log](/docs/v0/guide/acl-log) |
-| Create a role, take a rule away from a role, or delete a rule | The [API](/docs/v0/developers/access-policies). [Issue 449](https://github.com/taskmigo/taskmigo/issues/449) tracks the screens |
+| Delete a rule, or create one without the playground | The [API](/docs/v0/developers/access-policies) |
