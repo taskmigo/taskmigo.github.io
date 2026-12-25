@@ -65,9 +65,13 @@ Every response, including an error, has an `X-Request-Id` header. Log it in your
 | 422 | `VALIDATION_ERROR` | A field is invalid. `error.formErrors` names the fields |
 | 500 | `INTERNAL_ERROR` | Something failed in Taskmigo |
 
+## Times
+
+Dates and times in requests and responses are moments in ISO format, such as `2026-12-24T09:00:00Z`. The [time zone](/docs/v0/guide/account#time-zone) of an account changes only what the workspace shows. A program reads and changes its own settings with [Get the signed-in user's settings](/docs/v0/developers/api-reference/user/get-the-signed-in-users-settings).
+
 ## Paging
 
-Lists of tickets, people, groups, roles, rules and history are paged. Use `page`, starting at 1, and `pageSize`, from 1 to 100 with a default of 20. Totals count only what the caller may see.
+Lists of tickets, discussions, comments, people, groups, roles, rules and history are paged. Use `page`, starting at 1, and `pageSize`, from 1 to 100 with a default of 20. Totals count only what the caller may see.
 
 ## Example: create a ticket
 

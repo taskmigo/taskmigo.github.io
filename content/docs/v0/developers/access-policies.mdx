@@ -48,6 +48,16 @@ return true;
 | `principal.id`, `principal.username` | both | The person making the request |
 | `request.method`, `request.path`, `request.pathVariables` | both | The request |
 | `object.…` | object | Attributes of the item, as in [filters](/docs/v0/developers/query-language) |
+| `request.body.<name>` | request | A list of texts that the JSON body sends, or `null` when it is left out |
+| `rolesOfUsers`, `rolesOfGroups`, `rolesOfRoles` | request | Take a list of identifiers and return the codes of the roles they have, directly or inherited |
+
+For example, this condition of a deny matches when the body gives the System Operator role to anyone:
+
+```js
+return "system-operator" in rolesOfRoles(request.body.roleIds);
+```
+
+A request is refused when a condition needs a body or a role that cannot be read, such as a body over 1 MiB or an invalid identifier.
 
 Taskmigo checks a statement before it stores it. If the path or the policy cannot work, the request fails with 400 and `DOMAIN_BAD_REQUEST`, and the message gives the line and column of the error. A policy that fails later, while a request is decided, counts as a refusal.
 
@@ -66,7 +76,7 @@ Afterwards, the [ACL log](/docs/v0/guide/acl-log) shows which statement decided 
 
 ## Example: a role that can work with tickets
 
-Basic User gives no access to tickets. This role lets people read, create and edit all of them. Operations on tickets need an allow in both scopes. Ticket types and fields only check the request, so there are four statements:
+Basic User gives no access to tickets. This role lets people read, create and edit all of them. Operations on tickets need an allow in both scopes. Ticket types and fields only check the request, so there are five statements. Discussions check the request, and then that the person may read the ticket:
 
 | Code | Scope | Method | Path | Policy |
 | --- | --- | --- | --- | --- |
@@ -74,14 +84,14 @@ Basic User gives no access to tickets. This role lets people read, create and ed
 | `team_tickets_read` | object | `GET` | `/api/v0/tickets(/[^/]+)?` | `true` |
 | `team_tickets_edit` | object | `PATCH` | `/api/v0/tickets/[^/]+` | `true` |
 | `team_registry_request` | request | `GET` | `/api/v0/ticket-(types\|fields)(/.*)?` | `return true;` |
+| `team_discussions_request` | request | `*` | `/api/v0/tickets/[^/]+/discussions(/.*)?` | `return true;` |
 
 <Callout title="Not needed for the example, but useful">
   To let people use the Expression filter, also allow requests to `/api/v0/language/.*`.
 </Callout>
 
 1. Create each statement with [Create an authorization statement](/docs/v0/developers/api-reference/statement/create-an-authorization-statement).
-2. Create the role with [Create a role](/docs/v0/developers/api-reference/role/create-a-role).
-3. Give the statements to the role with [Replace a role's direct statements](/docs/v0/developers/api-reference/role/replace-a-roles-direct-statements). This replaces the whole list.
-4. Give the role to people under [People](/docs/v0/guide/people).
+2. [Add a role](/docs/v0/guide/access#add-or-change-a-role) with these statements.
+3. Give the role to people under [People](/docs/v0/guide/people).
 
 To limit people to their own tickets, change the policy of `team_tickets_read` and `team_tickets_edit` to `object.createdBy == principal.id`.
