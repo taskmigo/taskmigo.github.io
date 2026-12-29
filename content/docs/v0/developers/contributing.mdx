@@ -24,10 +24,12 @@ pnpm run format:check
 
 # Client. The second line needs Docker.
 (cd client && pnpm lint && pnpm typecheck)
-(cd client && pnpm test --coverage --project unit --project redis)
+(cd client && pnpm test --coverage --project unit --project integration)
 ```
 
 ## Commits and titles
+
+The root `pnpm install` sets up Git hooks. They check each commit message, and before a push they repeat the CI checks that need only the root tools.
 
 Commits follow [Conventional Commits](https://www.conventionalcommits.org) and name the part they change, for example `fix(migration): reject installed versions newer than the build`. The title of the pull request is a plain sentence, such as "Verify Markdown files".
 

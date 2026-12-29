@@ -1,0 +1,64 @@
+---
+title: Work in several organizations
+description: Keep the tickets of different companies or teams apart, and arrange them in a hierarchy.
+---
+
+An organization is a company, a subsidiary or a team that owns its own work. Every installation starts with one, the **Default Organization**. If one is enough for you, you can ignore the rest of this page.
+
+## What an organization keeps to itself
+
+- Its tickets, with their discussions and history
+- Its ticket types, templates and ticket fields
+- Its groups, roles and access rules, and who has them
+
+A new organization starts without ticket fields, ticket types and tickets. Two organizations can use the same field or type key for different things.
+
+Accounts, passwords, account settings, **People**, the ACL log and the system configuration are shared by the whole installation.
+
+Organizations can be arranged under each other, up to five levels. The hierarchy only describes how they relate. Nothing is passed down: not tickets, not fields and not access. Being an administrator of a parent gives you nothing in the organizations below it.
+
+## Switch the organization
+
+<Screenshot src="/images/v0/organization-switcher" alt="The list of organizations that can be switched to" />
+
+When you can open more than one active organization, the sidebar shows the selected one above the other destinations. Select it to open **Switch organization**, then search by name or key, or pick from the list. Its tickets open.
+
+The address of a page for tickets, ticket types or ticket fields names the organization, so a link you copy opens the same one. Pages such as **People** and **Settings** belong to no organization and keep your last choice until you reload them.
+
+## Create an organization
+
+Administrators and System Operators of the installation manage organizations. Open **Settings**, then **Organizations**.
+
+<Screenshot src="/images/v0/organizations" alt="The organizations as an indented list with key and status" />
+
+1. Choose **New organization**.
+2. Enter a **Name** and check the **Key**. It follows the name until you change it, and it cannot be changed after creation.
+3. Choose a **Parent organization**, or **No parent**.
+4. Under **Administrators**, choose at least one active person. You are suggested.
+5. Choose **Create organization**.
+
+The people you name get the **Organization Administrator** role there. If you remove yourself from the list, you have no access to the new organization's work, unless you are a System Operator.
+
+Give other people access under [access in an organization](/docs/v0/guide/access#give-people-access-in-an-organization).
+
+## Rename or move
+
+In the **Organizations** list, open the actions of an organization.
+
+- **Rename** changes the name. The key and everything that belongs to the organization stay.
+- **Move** puts it under another parent, or under **No parent**. Everything below it moves along. You cannot move it below itself, below an archived organization or deeper than five levels.
+
+**View history** shows who changed the name, the parent or the status, and when.
+
+## Archive and restore
+
+Archive an organization that you no longer work in. Choose **Archive** and confirm with **Archive organization**.
+
+<Screenshot src="/images/v0/organization-archived" alt="The ticket list of an archived organization with a note that it is read-only" />
+
+- People who could read its tickets and access rules still can.
+- Nothing in it can be changed, including its access rules and comments.
+- Archive or move its active child organizations first.
+- The default organization cannot be archived.
+
+**Restore** makes it editable again. Its parent must be active. Organizations cannot be deleted.

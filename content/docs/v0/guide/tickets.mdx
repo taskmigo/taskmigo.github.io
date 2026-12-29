@@ -3,7 +3,7 @@ title: Work with tickets
 description: Create, read and edit tickets, and see what changed.
 ---
 
-A ticket is one piece of work. It has a title, a status and a type, plus the fields that its type asks for.
+A ticket is one piece of work. It has a title, a status and a type, plus the fields that its type asks for. Every ticket belongs to one [organization](/docs/v0/guide/organizations), and the list shows the selected one.
 
 ## Create a ticket
 
@@ -75,14 +75,30 @@ When you close or reload the tab, the browser asks instead. Browsers on iPhone a
 2. Enter a **Title** of up to 200 characters and a **Description** of up to 10,000, written like a ticket description.
 3. Choose **Create discussion**.
 
-To answer, open a discussion, choose **Write a comment**, then **Comment**. Comments are listed oldest first. The list of discussions puts the one with the latest activity first.
+To answer, open a discussion, choose **Write a comment**, then **Comment**. Discussions and comments are listed by the time they were written, newest first. Use **Sort by** to change the order of the list you are looking at, or save your own order in [your account](/docs/v0/guide/account#order-of-discussions-and-comments).
 
 <Screenshot src="/images/v0/ticket-discussion-detail" alt="A discussion with its description and three comments" />
 
-You cannot edit or delete a discussion or a comment, reply to a single comment or close a discussion. [Issue 570](https://github.com/taskmigo/taskmigo/issues/570) tracks these. If sending fails without an answer, check the list before you send again, so that the text is not added twice.
+You cannot edit or delete a discussion, reply to a single comment or close a discussion. [Issue 570](https://github.com/taskmigo/taskmigo/issues/570) tracks these. If sending fails without an answer, check the list before you send again, so that the text is not added twice.
+
+## Edit a comment
+
+You can edit your own comments, and others' comments if a rule allows it. Choose **Edit** on the comment, change the text and choose **Save**. If someone changed it after you started, Taskmigo shows their text before yours can replace it.
+
+An edited comment is marked with an icon. Select it to open **Revision history**, where everyone who can read the comment sees each version, who wrote it and what changed.
+
+## Delete or restore a comment
+
+Choose **Delete**, then **Delete comment**. The comment keeps its place and shows who deleted it and until when it can be restored. Nobody can read its text or earlier versions while it is deleted.
+
+Its author, or someone with a rule for it, can choose **Restore** until then. The period is 7 days unless a System Operator [changed it](/docs/v0/guide/retention-and-audit#deleted-comments). After that the text is removed for good.
+
+Being a System Operator alone does not let you edit, delete or restore someone else's comment.
 
 ## See what changed
 
 The **History** tab, beside **Discussions**, lists every change, newest first. Select an entry to see each field before and after. Passwords, tokens and email addresses are masked in the history, even when the ticket itself shows them.
+
+Parts of this page can be hidden from you by [access rules](/docs/v0/guide/access#choose-what-people-see). When a required field is hidden from you and empty, the form says so and cannot be saved.
 
 You can see the history of tickets you created. For other tickets, Taskmigo says that you cannot view the history, even when you can read or edit the ticket. Only accounts with the System Operator role see the history of every ticket.

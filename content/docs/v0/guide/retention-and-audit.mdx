@@ -17,9 +17,15 @@ The period is 30 days unless you change it. **Settings**, then **Configuration**
 
 In v0 you change it through the [API](/docs/v0/developers/api-reference/configuration/update-application-configuration), in whole days. With 0 days, a person is erased as soon as they are deleted. A new value also applies to people who are already retained, counted from the day they were deleted.
 
+## Deleted comments
+
+A deleted comment can be [restored](/docs/v0/guide/tickets#delete-or-restore-a-comment) for 7 days. A System Operator changes this under **Settings**, then **Configuration**, **Deleted comment retention**: enter **Days a deleted comment can be restored**, from 1 to 3650, and choose **Save**.
+
+The new value counts for comments deleted from then on. When a comment's period ends, its text and earlier versions are removed, also from the audit history. This runs every hour. The note that a comment was deleted stays.
+
 ## Audit history
 
-**Settings**, then **Audit history**, lists changes to people, newest first: when it happened, which person and which action. Changes to groups and roles are recorded too, but this list shows only people. It is available to accounts that may see every person without exception.
+**Settings**, then **Audit history**, lists changes to people, newest first: when it happened, which person and which action. Changes to groups, roles, rules, access in organizations, tickets and comments are recorded too, but this list shows only people. An organization has its own [history](/docs/v0/guide/organizations#rename-or-move). It is available to accounts that may see every person without exception.
 
 Passwords, tokens, email addresses and phone numbers do not appear in a history. Taskmigo shows that such a value changed, but not the value.
 

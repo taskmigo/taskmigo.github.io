@@ -9,5 +9,8 @@
   "allow",
   "denies",
   "Changing the type",
-  "If creation fails"
+  "If creation fails",
+  "Organization Administrator",
+  "Global",
+  "Default Organization"
 ]
