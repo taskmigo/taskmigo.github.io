@@ -24,10 +24,24 @@ An access rule is called a statement in the API. A role holds statements, and pe
 | --- | --- |
 | `code` | A unique name |
 | `effect` | `allow` or `deny`. A matching deny always wins |
-| `scope` | `request` decides whether the operation may be called. `object` decides which items it returns or changes |
+| `scope` | `request`: may the operation be called. `object`: which items it returns or changes. `delegation`: which access may be given. `ui`: what is shown |
 | `target.api.method` | An HTTP method, or `*` for all |
 | `target.api.path` | A regular expression for the whole path, without the query |
+| `target.ui.resource` | For `ui` only, instead of `target.api`: the name of a part, where `*` stands for one part in the middle or everything at the end |
 | `policy` | The condition, in the language below |
+| `appliesTo` | Where the rule counts, for statements of the installation only |
+
+## Where a statement belongs and applies
+
+A statement, role or group belongs to the installation, or to one organization. Name the organization with `?organizationId=` when you create or list them; without it you work on the installation's. A role only holds statements and child roles of the same place.
+
+A statement of an organization counts in that organization only. A statement of the installation can also count elsewhere:
+
+```json
+"appliesTo": { "kind": "EVERY_ORGANIZATION" }
+```
+
+The other kinds are `INSTANCE` (the default), `ORGANIZATION` with `organizationId`, `PROJECT` with `organizationId` and `projectId`, `EVERY_PROJECT` and `EVERYWHERE`. Work is always decided in an organization, so a rule of the installation reaches tickets only if it applies there. A condition can name a custom ticket field only when the statement applies to one organization.
 
 ## Conditions
 
@@ -37,7 +51,7 @@ An **object** policy is one expression:
 object.status == "RETAINED"
 ```
 
-A **request** policy is a short program that returns a Boolean:
+A **request**, **delegation** or **ui** policy is a short program that returns a Boolean:
 
 ```js
 return true;
@@ -45,17 +59,23 @@ return true;
 
 | Name | Available in | Contains |
 | --- | --- | --- |
-| `principal.id`, `principal.username` | both | The person making the request |
-| `request.method`, `request.path`, `request.pathVariables` | both | The request |
+| `principal.id`, `principal.username` | all | The person making the request |
+| `request.method`, `request.path`, `request.pathVariables` | request, object, delegation | The request |
 | `object.…` | object | Attributes of the item, as in [filters](/docs/v0/developers/query-language) |
 | `request.body.<name>` | request | A list of texts that the JSON body sends, or `null` when it is left out |
-| `rolesOfUsers`, `rolesOfGroups`, `rolesOfRoles` | request | Take a list of identifiers and return the codes of the roles they have, directly or inherited |
+| `rolesOfUsers`, `rolesOfGroups`, `rolesOfRoles` | request, delegation | Take a list of identifiers and return the codes of the roles they have, directly or inherited |
+| `change.roles`, `change.statements` | delegation | The codes of the roles and statements that the change gives |
+| `change.reachesOtherScopes` | delegation | Whether it gives a statement that applies outside its own place |
+| `change.expandsDelegation` | delegation | Whether it passes on more delegation than the person has |
+| `confersAccessTo(method, path)` | delegation | Whether it gives access to that operation |
 
 For example, this condition of a deny matches when the body gives the System Operator role to anyone:
 
 ```js
 return "system-operator" in rolesOfRoles(request.body.roleIds);
 ```
+
+A change that gives access needs an allowing delegation statement in addition to the request and object statements. Removing a deny can count as giving access.
 
 A request is refused when a condition needs a body or a role that cannot be read, such as a body over 1 MiB or an invalid identifier.
 
@@ -67,7 +87,7 @@ Taskmigo checks a statement before it stores it. If the path or the policy canno
 
 ## Test before you create
 
-The [Statement playground](/docs/v0/guide/statement-playground) shows how a draft changes the decision for requests you describe, and creates the statement for the roles you choose. The API offers the same:
+The [Statement playground](/docs/v0/guide/statement-playground) (System Operators only, not for delegation statements) shows how a draft changes the decision for requests you describe, and creates the statement for the roles you choose. The API offers the same:
 
 - [Evaluate requests with and without a draft](/docs/v0/developers/api-reference/statement-playground/evaluate-hypothetical-requests-with-and-without-a-draft-statement), with up to 50 inputs. Nothing is stored.
 - [Create a statement and add it to roles](/docs/v0/developers/api-reference/statement-playground/create-a-statement-and-add-it-to-roles) in one step. The roles keep the statements they have.
@@ -76,22 +96,28 @@ Afterwards, the [ACL log](/docs/v0/guide/acl-log) shows which statement decided 
 
 ## Example: a role that can work with tickets
 
-Basic User gives no access to tickets. This role lets people read, create and edit all of them. Operations on tickets need an allow in both scopes. Ticket types and fields only check the request, so there are five statements. Discussions check the request, and then that the person may read the ticket:
+Basic User gives no access to tickets. This role lets people read, create and edit all tickets of one organization, and see the Tickets pages. An Organization Administrator of it can set this up in the workspace.
 
-| Code | Scope | Method | Path | Policy |
+Operations on tickets need an allow in both the request and object scope. Ticket types and fields only check the request. Discussions check the request, and then that the person may read the ticket. The last rule shows the pages:
+
+| Code | Scope | Method | Path or part | Policy |
 | --- | --- | --- | --- | --- |
 | `team_tickets_request` | request | `*` | `/api/v0/tickets(/[^/]+)?` | `return true;` |
 | `team_tickets_read` | object | `GET` | `/api/v0/tickets(/[^/]+)?` | `true` |
 | `team_tickets_edit` | object | `PATCH` | `/api/v0/tickets/[^/]+` | `true` |
 | `team_registry_request` | request | `GET` | `/api/v0/ticket-(types\|fields)(/.*)?` | `return true;` |
 | `team_discussions_request` | request | `*` | `/api/v0/tickets/[^/]+/discussions(/.*)?` | `return true;` |
+| `team_comments_request` | request | `*` | `/api/v0/ticket-comments/[^/]+(/restore)?` | `return true;` |
+| `team_tickets_screens` | ui | | `tickets.*` | `return true;` |
+
+`team_comments_request` lets people edit, delete and restore their own comments. To let them do that to other people's comments too, they also need object rules for those operations.
 
 <Callout title="Not needed for the example, but useful">
   To let people use the Expression filter, also allow requests to `/api/v0/language/.*`.
 </Callout>
 
-1. Create each statement with [Create an authorization statement](/docs/v0/developers/api-reference/statement/create-an-authorization-statement).
-2. [Add a role](/docs/v0/guide/access#add-or-change-a-role) with these statements.
-3. Give the role to people under [People](/docs/v0/guide/people).
+1. Select the organization and [add each rule](/docs/v0/guide/access#add-an-access-rule-in-an-organization).
+2. [Add a role](/docs/v0/guide/access#view-and-change-roles) with these rules under **Organization roles**.
+3. Give the role to people under [People with access](/docs/v0/guide/access#give-people-access-in-an-organization).
 
 To limit people to their own tickets, change the policy of `team_tickets_read` and `team_tickets_edit` to `object.createdBy == principal.id`.

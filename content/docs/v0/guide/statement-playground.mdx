@@ -11,10 +11,13 @@ You need the System Operator role. Open **Settings**, then **Access rules**, and
 
 ## Write the draft
 
-1. Choose whether the rule allows or denies, and its scope: Request for the use of an action, Object for the tickets or people it applies to.
-2. Choose the method and enter the **API path** as a [pattern](/docs/v0/developers/access-policies#a-statement). Below it, Taskmigo shows which actions the pattern covers.
+1. Choose whether the rule allows or denies, and its scope: Request for the use of an action, Object for the tickets or people it applies to, or UI for a part of the interface.
+2. Choose the method and enter the **API path** as a [pattern](/docs/v0/developers/access-policies#a-statement). Below it, Taskmigo shows which actions the pattern covers. For a UI rule, enter the name of the part instead.
 3. Write the **Condition**. Suggestions appear as you type.
-4. Choose **Add Role** for each role that would receive the rule. Without a role, the draft applies to everyone you test.
+4. Under **Applies to**, choose where the rule counts. It starts with **Only the default Organization**. You can also choose another organization, **This Instance**, **Every Organization**, **Every Project** or **Everywhere**.
+5. Choose **Add Role** for each role that would receive the rule. Without a role, the draft applies to everyone you test.
+
+Delegation rules cannot be tested, and the playground does not check whether a request would give access.
 
 This draft stops people from changing a high priority ticket that someone else created:
 
@@ -46,6 +49,8 @@ Each input is one request you want to know the answer to. Choose **Add input** a
 | `body` | What the request sends, for conditions that read `request.body` |
 | `object` | The values of the ticket or person. It does not have to exist. Without it, only the use of the action is checked |
 | `template` | Only for suggestions: the ticket type and its version |
+| `resource` | For a UI rule, the part to show. Give only `user` with it |
+| `organizationId` | The organization in which the request is decided |
 
 **Fill from a Ticket** copies the values of an existing ticket. Set **Expected** to have Taskmigo compare the answer with yours.
 
@@ -59,6 +64,6 @@ The table lists the rules that cover the action. The one marked **Decides the re
 
 ## Create the rule
 
-Choose **Create Statement**, enter a **Code** and choose **Create**. The rule applies at once to everyone who has the chosen roles. If you chose no role, it applies to nobody until you assign it.
+Choose **Create Statement**, enter a **Code** and choose **Create**. The rule applies at once to everyone who has the chosen roles. If you chose no role, it applies to nobody until you assign it. You cannot choose a **Built-in** role.
 
 The draft and the inputs are gone when you leave the page.

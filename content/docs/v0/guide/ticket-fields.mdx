@@ -5,7 +5,7 @@ description: Define the pieces of information your tickets can carry.
 
 A field is something you want to record on tickets, such as an estimate, a due date or a severity. You define a field once and use it in as many ticket types as you like, so a filter on it works across all of them.
 
-You need a role that may manage ticket settings. Open **Settings**, then **Ticket fields**.
+Fields belong to the selected [organization](/docs/v0/guide/organizations). You need a role that may manage ticket settings there. Open **Settings**, then **Ticket fields**.
 
 ## Create a field
 
@@ -13,6 +13,8 @@ You need a role that may manage ticket settings. Open **Settings**, then **Ticke
 
 1. Choose **Create ticket field**.
 2. Enter a **Key**, a **Data type** and an English **Field label**, which is the name people see.
+
+   Taskmigo removes extra spaces from labels and refuses invisible characters. The same applies to translations and option labels.
 3. Under **Translations**, choose **Manage** to add the label in other languages. You can do this later.
 4. Choose **Create ticket field**.
 

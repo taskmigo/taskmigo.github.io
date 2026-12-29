@@ -12,6 +12,7 @@
     "---Set up the workspace---",
     "ticket-fields",
     "ticket-types",
+    "organizations",
     "people",
     "access",
     "statement-playground",

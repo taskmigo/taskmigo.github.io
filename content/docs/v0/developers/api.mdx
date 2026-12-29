@@ -22,6 +22,23 @@ Taskmigo is its own OAuth 2.0 and OpenID Connect provider. Its addresses are lis
 
 A token gives no access by itself. Each request is also checked against the [access rules](/docs/v0/developers/access-policies) of the person it belongs to.
 
+## Choose the organization
+
+Add `organizationId` to the query to work in an organization:
+
+```bash
+curl "https://taskmigo.example/api/v0/tickets?organizationId=ORGANIZATION_ID" \
+  -H "Authorization: Bearer $TASKMIGO_TOKEN"
+```
+
+Without it, tickets, ticket types and ticket fields mean the default organization. Groups, roles, statements and the other operations about access mean the installation. Find the organizations you can open with [the signed-in user's list](/docs/v0/developers/api-reference/organization/list-the-organizations-that-the-signed-in-user-can-open-including-archived-ones).
+
+An unknown organization and one you have no access to both answer 403. A change of work in an archived organization answers 409.
+
+## Write addresses exactly
+
+Write paths without encoded characters, with the version as `v0` and identifiers in lower case, as the API returns them. Any other spelling is refused with 400 before the access rules are read. A `HEAD` request is decided like the `GET` it stands for.
+
 ## Responses
 
 Every response has the same shape:
@@ -71,7 +88,11 @@ Dates and times in requests and responses are moments in ISO format, such as `20
 
 ## Paging
 
-Lists of tickets, discussions, comments, people, groups, roles, rules and history are paged. Use `page`, starting at 1, and `pageSize`, from 1 to 100 with a default of 20. Totals count only what the caller may see.
+Lists of tickets, discussions, comments, people, groups, roles, rules and history are paged. Use `page`, starting at 1, and `pageSize`, from 1 to 100 with a default of 20. A `page` above 21474837 is refused. Totals count only what the caller may see.
+
+## Change a comment
+
+Editing a comment needs its current `version`, so that you do not overwrite a newer text. Deleting keeps it restorable until the [retention time](/docs/v0/guide/retention-and-audit#deleted-comments) ends. See the [discussion operations](/docs/v0/developers/api-reference/ticket-discussion/edit-a-comment).
 
 ## Example: create a ticket
 

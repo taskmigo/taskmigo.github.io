@@ -39,7 +39,7 @@ pnpm install --frozen-lockfile
 
 `mise install` downloads the exact versions of Java, Node.js, pnpm, Task, Helm, Kind and kubectl. Do not install them another way: a second version on your `PATH` can take their place. Check with `mise ls --current`.
 
-The root folder and `client/` are separate pnpm workspaces, so each needs its own install.
+The root folder and `client/` are separate pnpm workspaces, so each needs its own install. `e2e/` and `visual/` are two more, which you only need for their tests.
 
 ## Run it for development
 

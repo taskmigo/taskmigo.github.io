@@ -19,12 +19,12 @@ PostgreSQL is the source of truth. Redis holds browser sign-ins and short locks.
 1. The page calls an operation of the SDK. A Web Worker in the browser turns it into an HTTP request.
 2. The request goes to the client server with a session cookie. The browser never holds a token.
 3. The client server finds the sign-in in Redis, renews the token if needed, and calls the REST API.
-4. The web application checks the token, then the request rules, then the object rules.
+4. The web application checks the token, then the request rules, then the object rules, all in the organization that the request names. A change that gives access is also checked against the delegation rules.
 5. Object rules and filters become part of the database query, before counting and paging.
 
 ## The server
 
-The server is one modular application that is started in three ways. Business modules, such as tickets, identity, authorization and audit, are split by feature. Within a feature, dependencies point inward: persistence and web code depend on the domain, never the other way round.
+The server is one modular application that is started in three ways. Business modules, such as tickets, organizations, identity, authorization and audit, are split by feature. Within a feature, dependencies point inward: persistence and web code depend on the domain, never the other way round.
 
 Two ideas explain most of the ticket code:
 
@@ -41,6 +41,7 @@ Two ideas explain most of the ticket code:
 | `server/modules/` | Business modules and shared server code |
 | `helm/`, `deploy/` | The Helm chart and local deployment files |
 | `e2e/` | End-to-end tests |
+| `visual/` | Screenshot tests |
 | `docs/` | Product specification and engineering guides |
 
 ## Read more in the repository
@@ -48,6 +49,8 @@ Two ideas explain most of the ticket code:
 - [Product specification](https://github.com/taskmigo/taskmigo/blob/next/docs/index.md#product-specification): what Taskmigo should do
 - [Server architecture](https://github.com/taskmigo/taskmigo/blob/next/server/ARCHITECTURE.md)
 - [Client architecture](https://github.com/taskmigo/taskmigo/blob/next/docs/architecture/kernel-based-modular-architecture.md)
+- [Access scopes](https://github.com/taskmigo/taskmigo/blob/next/docs/architecture/access-scopes.md) and [organizations](https://github.com/taskmigo/taskmigo/blob/next/docs/architecture/organization-project-ownership.md)
+- [UI authorization](https://github.com/taskmigo/taskmigo/blob/next/docs/architecture/ui-authorization.md)
 - [Session renewal](https://github.com/taskmigo/taskmigo/blob/next/docs/architecture/session-renewal.md)
 - [ACL log](https://github.com/taskmigo/taskmigo/blob/next/docs/architecture/acl-log.md) and [redaction](https://github.com/taskmigo/taskmigo/blob/next/docs/architecture/redaction.md) of private data
 - [Design system](https://github.com/taskmigo/taskmigo/blob/next/DESIGN.md)
