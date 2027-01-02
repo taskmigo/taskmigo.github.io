@@ -7,6 +7,8 @@
     "install",
     "expose",
     "redis",
+    "rabbitmq",
+    "email",
     "logs",
     "upgrade",
     "troubleshooting"

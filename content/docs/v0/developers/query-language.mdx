@@ -34,7 +34,7 @@ Each list has its own fields. All of them support `==` and `!=`.
 | List | `contains` | `>` `>=` `<` `<=` | Only `==` and `!=` |
 | --- | --- | --- | --- |
 | Tickets | `title`, `status` | `createdAt`, `updatedAt` | `id`, `ticketTypeId`, `createdBy` |
-| People | `username`, `firstName`, `lastName` | `retainedAt` | `id`, `status` |
+| Users | `username`, `firstName`, `lastName` | `retainedAt` | `id`, `status`, `managingOrganizationId` |
 | Groups, roles | `code`, `displayName`, `description` | | `id` |
 | Statements | `code`, `description`, `method`, `path` | | `id` |
 | ACL log | `actorName`, `actorUsername`, `method`, `path` | `occurredAt`, `status` | `id`, `actorId`, `allowed` |

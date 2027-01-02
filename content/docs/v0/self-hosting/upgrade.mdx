@@ -5,7 +5,7 @@ description: Update an installation, and move a sandbox to production.
 
 ## Upgrade Taskmigo
 
-Back up PostgreSQL first. Then build and push the images of the new revision, change the image tags in `values.yaml`, and run the install command again:
+Back up PostgreSQL and your Secrets first. Then build and push the images of the new revision, change the image tags in `values.yaml`, and run the install command again:
 
 ```bash
 helm upgrade --install taskmigo ./helm/taskmigo \
@@ -20,6 +20,10 @@ You cannot go back to an older version of Taskmigo on the same database.
   Until the first release, a new revision can change the database schema without a migration. If the migration step fails after an update, create an empty database and install again.
 </Callout>
 
+<Callout type="warn" title="RabbitMQ is required">
+  An installation without [RabbitMQ](/docs/v0/self-hosting/rabbitmq) has to get one before this upgrade. Add the `rabbitmq` settings and the `rabbitmq-password` key. Otherwise the database step succeeds and the new pods then fail.
+</Callout>
+
 ## What an upgrade keeps
 
 - Organizations, tickets, types, fields and people that you created or changed
@@ -30,7 +34,7 @@ The installed roles and rules belong to Taskmigo and are updated with it.
 
 ## Update without an interruption
 
-By default the web application stores its signing key on a volume that only one node can use, so the old pod stops before the new one starts. Store the key in a Secret instead, as in the production settings of the [install guide](/docs/v0/self-hosting/install), and run two pods of each application.
+By default the web application stores its signing key on a volume that only one node can use, so the old pod stops before the new one starts. Store the key in a Secret instead, as in the production settings of the [install guide](/docs/v0/self-hosting/install), and run two pods of each application. The chart refuses more than one web pod without that Secret.
 
 ## Move from sandbox to production
 

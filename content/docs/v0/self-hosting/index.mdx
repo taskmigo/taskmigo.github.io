@@ -3,16 +3,17 @@ title: Before you install
 description: What Taskmigo consists of, what it needs and which setup to choose.
 ---
 
-Taskmigo runs on Kubernetes and is installed with a Helm chart. The chart starts Taskmigo itself. You bring the database and Redis.
+Taskmigo runs on Kubernetes and is installed with a Helm chart. The chart starts Taskmigo itself. You bring the database, Redis and RabbitMQ.
 
 | Part | What it does |
 | --- | --- |
 | **client** | Serves the web interface and keeps browsers signed in |
 | **web** | Serves the REST API and the sign-in page |
-| **worker** | Runs background work, such as erasing deleted people, deleted comments and old log entries |
+| **worker** | Runs background work, such as sending email and erasing deleted people, deleted comments and old log entries |
 | **migration** | Prepares the database before each install or upgrade, then exits |
 | PostgreSQL | Stores all data. Not part of the chart |
 | Redis | Shares sign-ins between the client and web pods. Not part of the chart |
+| RabbitMQ | Hands background work to the worker. Not part of the chart |
 
 To try Taskmigo on your own computer instead, [run it from source](/docs/v0/developers/run-from-source).
 
@@ -22,6 +23,8 @@ To try Taskmigo on your own computer instead, [run it from source](/docs/v0/deve
 - Helm 4, or a compatible Helm 3 release
 - A PostgreSQL database that the cluster can reach
 - Redis 8 or newer with `maxmemory-policy noeviction` ([details](/docs/v0/self-hosting/redis))
+- RabbitMQ 4.3 or newer ([details](/docs/v0/self-hosting/rabbitmq))
+- A mail server, only if you want Taskmigo to [send email](/docs/v0/self-hosting/email)
 - Docker with Buildx, and a container registry that the cluster can pull from
 - A public address with HTTPS
 
@@ -34,6 +37,7 @@ To try Taskmigo on your own computer instead, [run it from source](/docs/v0/deve
 | Redis | One server | A primary, replicas and at least three Sentinels |
 | A pod fails | Unavailable until it runs again | The other pod continues |
 | Redis fails | Unavailable until it runs again, and people may have to sign in again | Unavailable for a few seconds |
+| RabbitMQ fails | Unavailable until it runs again | Unavailable until it runs again |
 | During an update | Short interruption | No interruption |
 
 You can start with a sandbox and [move to production](/docs/v0/self-hosting/upgrade#move-from-sandbox-to-production) later.

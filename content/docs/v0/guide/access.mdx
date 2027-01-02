@@ -5,16 +5,17 @@ description: How Taskmigo decides who may do what, and how to give access.
 
 Nobody can do anything until a rule allows it. Rules are bundled into roles, and people receive roles directly or through groups.
 
-## The installation and its organizations
+## The installation, organizations and Projects
 
-Groups, roles and rules belong either to the installation as a whole, or to one [organization](/docs/v0/guide/organizations). The interface calls the installation "This Instance".
+Groups, roles and rules belong to the installation as a whole, to one [organization](/docs/v0/guide/organizations) or to one [Project](/docs/v0/guide/projects). The interface calls the installation "This Instance".
 
 | Where it belongs | What it decides |
 | --- | --- |
-| The installation | People, groups, roles, organizations, configuration, audit history and the ACL log |
-| An organization | Its tickets, ticket types, ticket fields, groups, roles and rules |
+| The installation | Users, global groups and roles, organizations, configuration, email, audit history and the ACL log |
+| An organization | Its tickets, ticket types, ticket fields, people, Projects, groups, roles and rules |
+| A [Project](/docs/v0/guide/projects) | Its tickets, ticket types, ticket fields, members, groups, roles and rules |
 
-A role of the installation gives no access to tickets by itself. To work with tickets, a person needs a role in the organization that owns them. This also applies to the default organization.
+A role of the installation gives no access to tickets by itself. To work with tickets, a person needs a role in the organization or Project that owns them. This also applies to the default organization. Membership and engagement give no access.
 
 ## How a decision is made
 
@@ -37,37 +38,38 @@ Anything a person may not see is left out of lists and counts as if it did not e
 
 | Role | Where | What it is for |
 | --- | --- | --- |
-| **System Operator** | Everywhere | Runs the installation. Works in every organization. Sees the `system` account, all ticket history, the rules of each person, the ACL log and the Statement playground, and sets how long deleted comments are kept. |
-| **Administrator** | The installation | Manages people, groups, roles and organizations. Has no access to an organization without a role there. |
-| **Organization Administrator** | One organization | Everything inside that organization: tickets, types, fields, groups, roles and rules. Sees ticket history only for tickets they created, and cannot use the Statement playground. |
+| **System Operator** | Everywhere | Runs the installation. Works in every organization and Project. Only this role sets other people's passwords, manages [email](/docs/v0/self-hosting/email), reads the rules of each person and the ACL log, uses the Statement playground, sees the `system` account and sets how long deleted comments are kept. |
+| **Administrator** | The installation | Manages users, global groups and roles, and organizations. Has no access to an organization without a role there. |
+| **Organization Administrator** | One organization | Everything inside that organization: tickets, types, fields, people, Projects, groups, roles and rules. Sees ticket history only for tickets they created, and cannot use the Statement playground. Has nothing in its Projects. |
+| **Project Administrator** | One Project | Everything inside that Project, with the same two limits. |
 | **Basic User** | Everyone | See the history of tickets you created, and see the list of groups with the **Global** group. |
 
-Every installation also has an `admin` account with the Administrator role and the Organization Administrator role of the default organization. It cannot sign in until you [set its password](/docs/v0/guide/people#set-a-password).
+Every installation also has an `admin` account with the Administrator role and the Organization Administrator role of the default organization. It cannot sign in until a System Operator [sets its password](/docs/v0/guide/people#set-a-password).
 
 <Callout title="Basic User is not enough to work with tickets">
-  Someone who has only Basic User cannot list or create tickets. To give a team that access, create rules and a role in the organization. [Access policies](/docs/v0/developers/access-policies) has a complete example.
+  Someone who has only Basic User cannot list or create tickets, and sees no more than **Overview**. To give a team that access, create rules and a role in the organization. [Access policies](/docs/v0/developers/access-policies) has a complete example.
 </Callout>
 
 ## Give people access in an organization
 
-Select the organization, then open **Settings**. The pages under **Access in**, followed by its name, show only that organization.
+Select the organization in the switcher. Its **People**, **Groups** and **Roles** in the sidebar, and **Organization access rules** in **Organization settings**, show only that organization.
 
-<Screenshot src="/images/v0/organization-people" alt="The people who have groups or roles in an organization" />
-
-1. Open **People with access**.
-2. Select a person, or choose **Add person** for someone who has nothing there yet. Adding needs permission to list **People**.
-3. Choose **Add groups** or **Add roles**, or remove entries.
+1. Open **People**.
+2. Select a person, or choose [Add person](/docs/v0/guide/organization-people#add-a-person).
+3. Under **Access**, choose **Add groups** or **Add roles**, or remove entries.
 4. Choose **Save changes** and confirm.
 
-<Screenshot src="/images/v0/organization-person-access" alt="The assigned and inherited groups and roles of one person in an organization" />
+<Screenshot src="/images/v0/organization-person-access" alt="The records and the assigned and inherited groups and roles of one person in an organization" />
 
 You cannot change your own access. Removing every group and role removes all the person's access to that organization.
 
-**Organization groups** and **Organization roles** work like [Groups](/docs/v0/guide/people#groups) and roles, inside the organization.
+The organization's **Groups** and **Roles** work like [global groups](/docs/v0/guide/people#global-groups) and global roles, inside the organization.
+
+A Project has no such screens yet. Its access is [given through the API](/docs/v0/developers/access-policies#access-in-a-project).
 
 ## View and change roles
 
-For the installation, open **Settings**, then **Roles**. For an organization, open **Organization roles**.
+For the installation, open **Global roles** in **Instance administration**. For an organization, select it and open **Roles**.
 
 <Screenshot src="/images/v0/role-create" alt="The Add role form with details, child roles and statements" />
 
@@ -76,15 +78,15 @@ For the installation, open **Settings**, then **Roles**. For an organization, op
 3. Choose **Add child roles** and **Add statements**. A statement is one access rule.
 4. Choose **Add role**, or **Save changes** and then **Confirm and save**.
 
-Give roles of the installation to people or groups under [People and groups](/docs/v0/guide/people).
+Give roles of the installation to people or groups under [Users and global groups](/docs/v0/guide/people).
 
-To delete roles, select them in the list and choose **Delete**. People and groups lose the access that these roles give them. Child roles and statements stay. This cannot be undone.
+To delete roles, select them in the list and choose **Delete**, or choose **Delete** on a role's page. People and groups lose the access that these roles give them. Child roles and statements stay. This cannot be undone.
 
 Installed roles are marked **Built-in**. You can assign them, but nobody can change them, their statements or delete them. Put access that differs from them in a role of your own.
 
 ## Add an access rule in an organization
 
-Open **Organization access rules** and choose **Add access rule**.
+Open **Organization settings**, then **Organization access rules**, and choose **Add access rule**.
 
 <Screenshot src="/images/v0/organization-rule-create" alt="The Add access rule form with code, effect, scope, path and condition" />
 
@@ -109,7 +111,7 @@ A UI rule names a part of the workspace, such as `tickets.page`, or a group of p
 
 Permission to edit roles is not permission to hand out any access. To give access, a person also needs a Delegation rule that covers it. Without one, the change is refused and nothing is saved.
 
-- Administrators and organization administrators cannot give the **System Operator** role, more delegation than they have, or access to what is kept for System Operators.
+- Administrators, organization administrators and Project administrators cannot give the **System Operator** role, more delegation than they have, or access to what is kept for System Operators.
 - A role you create has no Delegation rule, so people who have it can rename things but not give access.
 - Removing a deny rule can count as giving access.
 

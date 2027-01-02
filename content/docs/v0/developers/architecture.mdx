@@ -9,22 +9,22 @@ description: The applications, how a request travels, and where to find things.
 | --- | --- | --- |
 | client | Next.js, TypeScript | The web interface, and a small server part that holds sign-ins |
 | web | Spring Boot, Java | The REST API and the OAuth provider with its sign-in page |
-| worker | Spring Boot, Java | Background work |
+| worker | Spring Boot, Java | Background work, such as sending email |
 | migration | Spring Boot, Java | Database schema and installed data |
 
-PostgreSQL is the source of truth. Redis holds browser sign-ins and short locks.
+PostgreSQL is the source of truth. Redis holds browser sign-ins and short locks. RabbitMQ carries work from web to worker; PostgreSQL holds the state of every message.
 
 ## A request from the browser
 
 1. The page calls an operation of the SDK. A Web Worker in the browser turns it into an HTTP request.
 2. The request goes to the client server with a session cookie. The browser never holds a token.
 3. The client server finds the sign-in in Redis, renews the token if needed, and calls the REST API.
-4. The web application checks the token, then the request rules, then the object rules, all in the organization that the request names. A change that gives access is also checked against the delegation rules.
+4. The web application checks the token, then the request rules, then the object rules, all in the organization or Project that the request names. A change that gives access is also checked against the delegation rules.
 5. Object rules and filters become part of the database query, before counting and paging.
 
 ## The server
 
-The server is one modular application that is started in three ways. Business modules, such as tickets, organizations, identity, authorization and audit, are split by feature. Within a feature, dependencies point inward: persistence and web code depend on the domain, never the other way round.
+The server is one modular application that is started in three ways. Business modules, such as tickets, organizations, Projects, email, identity, authorization and audit, are split by feature. Within a feature, dependencies point inward: persistence and web code depend on the domain, never the other way round.
 
 Two ideas explain most of the ticket code:
 

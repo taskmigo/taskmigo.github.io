@@ -1,22 +1,24 @@
 ---
-title: People and groups
-description: Add people, change what they belong to and remove them.
+title: Users and global groups
+description: Create accounts, set passwords, change what people belong to and remove them.
 ---
 
-Open **People** in the sidebar. Your own account is not in the list, because you cannot change or delete the account you are signed in with.
+A user is an account of the installation. Choose **Instance administration** in the [switcher](/docs/v0/guide/organizations#switch-the-organization), then open **Users**. Your own account is not in the list, because you cannot change or delete the account you are signed in with.
 
-## Add a person
+Administrators and System Operators manage users. Who belongs to an organization is recorded [separately](/docs/v0/guide/organization-people).
 
-<Screenshot src="/images/v0/person-create" alt="The Add person form with profile and access" />
+## Add a user
 
-1. Choose **Add person**.
+<Screenshot src="/images/v0/person-create" alt="The Add user form with profile and access" />
+
+1. Choose **Add user**.
 2. Enter a first name, a last name and a username. The username cannot be changed later.
 3. Choose **Add groups** and **Add roles** to give access to the installation.
-4. Choose **Add person**.
+4. Choose **Add user**.
 
 Everyone belongs to the **Global** group, which gives the Basic User role. It is added for you and cannot be removed. With nothing else, the person cannot work with tickets. For that, give them [access in an organization](/docs/v0/guide/access#give-people-access-in-an-organization).
 
-The new person has no password yet, so they cannot sign in until you set one.
+The new user has no password yet, so they cannot sign in until a System Operator sets one.
 
 ## Set a password
 
@@ -29,11 +31,11 @@ The new person has no password yet, so they cannot sign in until you set one.
 
 This also helps someone who forgot their password. The old password stops working, and the person is signed out everywhere.
 
-You need the Administrator or System Operator role. The button is missing for people whose password you cannot set, such as deleted people and the `system` account.
+Only System Operators can set someone else's password. The button is missing for everyone else, and on accounts whose password cannot be set, such as deleted, suspended or disabled people and the `system` account.
 
 ## See what a person has access to
 
-<Screenshot src="/images/v0/person-details" alt="A person's page with profile, assigned groups and roles, and inherited entries" />
+<Screenshot src="/images/v0/person-details" alt="A user's page with profile, managing organization, and assigned groups and roles" />
 
 Select a name. **Access** separates what was given to the person directly (**Assigned**) from what comes with a group or role (**Inherited**), and says where each inherited entry comes from.
 
@@ -46,19 +48,27 @@ Select a name. **Access** separates what was given to the person directly (**Ass
 
 <Screenshot src="/images/v0/person-edit-confirm" alt="The confirmation that lists changed values, groups and roles" lightOnly />
 
+## Who manages an account
+
+**Managed by** on a user's page names the organization that is responsible for the account, or **Instance administration**, which is the start. The organization then lists the person in its [People](/docs/v0/guide/organization-people). It gives nobody access and creates no membership.
+
+To change it, choose **Change**, pick an organization and choose **Confirm change**. Administrators and System Operators can do this. You cannot change your own account, or one that has access to the installation beyond what everyone has.
+
+The **Users** list can be [filtered](/docs/v0/guide/find-tickets#filter) by **Managed by**.
+
 ## Delete people
 
-Select them in the list and choose **Delete**. If some deletions fail, the others still go through, and Taskmigo lists the ones that failed.
+Select them in the list and choose **Delete**, or choose **Delete** on a person's page. If some deletions fail, the others still go through, and Taskmigo lists the ones that failed.
 
 <Callout type="warn">
   Deleting cannot be undone. The person loses access immediately. Their name, username and email are erased after the [retention period](/docs/v0/guide/retention-and-audit), and their tickets stay.
 </Callout>
 
-## Groups
+## Global groups
 
-A group can contain other groups and can carry roles, which every member receives. The groups on this page belong to the installation; each organization also has [its own](/docs/v0/guide/access#give-people-access-in-an-organization). Open **Groups** in the sidebar. You need the Administrator or System Operator role to change them.
+A group can contain other groups and can carry roles, which every member receives. **Global groups** belong to the installation; each organization also has [its own](/docs/v0/guide/access#give-people-access-in-an-organization). Administrators and System Operators change them in **Instance administration**.
 
-<Screenshot src="/images/v0/groups" alt="The Groups list with names, codes and descriptions" />
+<Screenshot src="/images/v0/groups" alt="The Global groups list with names, codes and descriptions" />
 
 ### Add a group
 
@@ -81,6 +91,6 @@ A group cannot contain itself, directly or through other groups.
 
 ### Delete groups
 
-Select them in the list and choose **Delete**. People, child groups and roles stay, but people lose the roles they only had through these groups. This cannot be undone.
+Select them in the list and choose **Delete**, or choose **Delete** on a group's page. People, child groups and roles stay, but people lose the roles they only had through these groups. This cannot be undone.
 
 A group marked **Built-in** was installed with Taskmigo. You can assign it, but not change or delete it.

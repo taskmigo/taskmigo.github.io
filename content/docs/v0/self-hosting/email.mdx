@@ -1,0 +1,64 @@
+---
+title: Send email
+description: Supply the keys, save the mail server and send a test email.
+---
+
+In v0 the only email that Taskmigo sends is a test email. The mail server is optional, and there is one for the whole installation.
+
+You bring the mail server. Only System Operators can see or change these settings in the workspace.
+
+## Supply a key
+
+Taskmigo stores the password of the mail server encrypted, with a key from your deployment. Without one you can only save a server that needs no user name and password.
+
+```bash
+kubectl -n taskmigo create secret generic taskmigo-email-keys \
+  --from-literal=secret-key="2027-01:$(openssl rand -base64 32)"
+```
+
+```yaml title="values.yaml"
+email:
+  secretKeys:
+    existingSecret: taskmigo-email-keys
+  # Only for a mail server certificate from a private authority:
+  certificateAuthorities:
+    secret: mail-ca
+```
+
+A key is an identifier, a colon and 32 bytes in Base64. Back it up apart from the database: without it the stored password cannot be used.
+
+Create the `mail-ca` Secret with the key `ca.crt`, then run the [install command](/docs/v0/self-hosting/install#install) again.
+
+## Save the mail server
+
+In the workspace, choose **Instance administration** in the switcher, then open **System settings** and **Email**.
+
+<Screenshot src="/images/v0/email" alt="The Email page with the server, authentication and sender settings" />
+
+1. Enter the **Host**, **Port** and **Transport**: STARTTLS or TLS. Mail is never sent without encryption.
+2. Enter a **User name** and **Password** if the server needs them.
+3. Enter a **Sender name** and **Sender email address**, and a reply-to address if you want one.
+4. Choose **Save**.
+
+The next email uses these settings. A saved password cannot be read back; choose **Replace** to set another. Changing the host, port, user name or transport asks for the password again.
+
+## Send a test
+
+Under **Test**, enter an address and choose **Send test email**.
+
+<Screenshot src="/images/v0/email-test" alt="The test section with the result of the last test email" />
+
+The page shows what became of the last test. A sent message means that the mail server accepted it, not that it arrived. A failed one shows the reason. A test that stays waiting means that the worker or RabbitMQ is probably not running.
+
+You can send 5 tests within 10 minutes.
+
+## Replace the key
+
+1. Put the new key under `secret-key` and the old one under a second entry of the Secret, and name that entry in `email.secretKeys.previousKeys`.
+2. Restart web and worker.
+3. Enter the mail password again on the **Email** page.
+4. Remove the old key.
+
+## Remove the mail server
+
+Choose **Remove** and confirm. Waiting email fails.

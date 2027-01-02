@@ -8,7 +8,7 @@ There are two ways to run the source code. Both start with the same [setup](#set
 | | [Development mode](#run-it-for-development) | [Full stack on Kind](#run-the-full-stack-on-kind) |
 | --- | --- | --- |
 | Use it to | work on the code | check a change end to end |
-| Runs | PostgreSQL and Redis in Docker, the applications on your computer | real images in a Kubernetes cluster inside Docker |
+| Runs | PostgreSQL, Redis, RabbitMQ and a test mail server in Docker, the applications on your computer | real images in a Kubernetes cluster inside Docker |
 | After a change | restart one application, the web interface reloads itself | build and deploy again |
 
 ## Before you start
@@ -24,7 +24,6 @@ On Windows, do everything inside WSL2:
 
 - Give WSL at least 8 GB of memory for development mode and 12 GB for Kind, in `%UserProfile%\.wslconfig`.
 - Clone into the Linux file system, such as `~/src`, not under `/mnt/c`. Builds there are much slower, and the web interface misses file changes.
-- Run `git config --global core.autocrlf input` before you clone, so that scripts keep Unix line endings.
 
 ## Set up
 
@@ -47,6 +46,8 @@ The root folder and `client/` are separate pnpm workspaces, so each needs its ow
 | --- | --- |
 | PostgreSQL | `localhost:5432` |
 | Redis | `localhost:6379` |
+| RabbitMQ | `localhost:5672` |
+| Mailpit, a test mail server | SMTP `localhost:1025`, inbox `http://localhost:8025` |
 | web: REST API and sign-in | `http://localhost:8080` |
 | client: web interface | `http://localhost:3000` |
 
@@ -62,14 +63,15 @@ export TM_SYSTEM_PASSWORD=taskmigo
 export TM_BROWSER_CLIENT_SECRET=taskmigo-local-browser-secret
 export TM_BROWSER_HOST_NAME=http://localhost:3000
 
-docker compose up -d
+sh deploy/mail/certificates.sh
+docker compose up -d --wait
 (cd client && pnpm build:authorization)
 (cd server && ./gradlew --no-daemon :apps:migration:bootRun)
 ```
 
 The commands do three things:
 
-1. Start PostgreSQL and Redis from `compose.yaml`.
+1. Write a certificate for the test mail server into `.dev/mail/`, then start PostgreSQL, Redis, RabbitMQ and Mailpit from `compose.yaml`.
 2. Build the sign-in page, which the web application packages. Its build fails without it.
 3. Run the migration. It creates the database schema, the `system` account, the sign-in client of the web interface and an example ticket.
 
@@ -91,6 +93,7 @@ The migration stops by itself. Wait for `BUILD SUCCESSFUL`. The first run compil
 cd server
 export SPRING_SECURITY_OAUTH2_AUTHORIZATIONSERVER_ISSUER=http://localhost:8080
 export TASKMIGO_OAUTH_SIGNING_KEY_AUTO_CREATE=true
+export SPRING_RABBITMQ_HOST=localhost SPRING_RABBITMQ_USERNAME=taskmigo SPRING_RABBITMQ_PASSWORD=taskmigo
 ./gradlew :apps:web:bootRun
 ```
 
@@ -123,7 +126,7 @@ cd client
 pnpm dev
 ```
 
-Next.js may add `client/hosts/web/AGENTS.md` and change `client/hosts/web/next-env.d.ts`. Do not commit either change.
+The dev server changes `client/hosts/web/next-env.d.ts`. Do not commit that change.
 
 </Step>
 <Step>
@@ -144,12 +147,29 @@ curl -s -o /dev/null -w '%{http_code}\n' http://localhost:8080/api/v0/permission
 
 ### Start the worker
 
-The worker does background work, such as erasing [deleted people](/docs/v0/guide/retention-and-audit) and old [ACL log](/docs/v0/guide/acl-log) entries. Most changes to the interface do not need it. In another terminal:
+The worker does background work, such as sending email and erasing [deleted people](/docs/v0/guide/retention-and-audit) and old [ACL log](/docs/v0/guide/acl-log) entries. Most changes to the interface do not need it. In another terminal:
 
 ```bash
 cd server
+export SPRING_RABBITMQ_HOST=localhost SPRING_RABBITMQ_USERNAME=taskmigo SPRING_RABBITMQ_PASSWORD=taskmigo
 ./gradlew :apps:worker:bootRun
 ```
+
+### Try email
+
+Before you start the web application and the worker, export the same key in both terminals. Keep it: another key cannot read a saved password.
+
+```bash
+export TASKMIGO_SECRET_KEY="dev:$(openssl rand -base64 32)"   # run once, then copy the value
+```
+
+The worker also has to trust the certificate of Mailpit. Run this from `server/` before you start it:
+
+```bash
+export TASKMIGO_EMAIL_CA_FILE="$(git rev-parse --show-toplevel)/.dev/mail/ca.crt"
+```
+
+Then [save the mail server](/docs/v0/self-hosting/email#save-the-mail-server) with host `localhost`, port `1025`, STARTTLS, and `taskmigo` as user name and password.
 
 ### After you change something
 
@@ -166,7 +186,7 @@ cd server
 Press `Ctrl+C` in the terminals of the applications. Then:
 
 ```bash
-docker compose down      # stop PostgreSQL and Redis, keep the database
+docker compose down      # stop the services, keep the database
 docker compose down -v   # also delete the database
 ```
 
@@ -200,7 +220,7 @@ This creates a cluster with one node, named `taskmigo`. An existing cluster is k
 task kubernetes:deploy
 ```
 
-The task builds the four images and loads them into the cluster. It creates local credentials, PostgreSQL, Redis and Envoy Gateway, installs the Helm chart and checks the result. The first run downloads a lot and can take 15 minutes or more.
+The task builds the four images and loads them into the cluster. It creates local credentials, PostgreSQL, Redis, RabbitMQ and Envoy Gateway, installs the Helm chart and checks the result. The first run downloads a lot and can take 15 minutes or more.
 
 At the end it prints the address and the sign-in:
 
@@ -278,10 +298,12 @@ It opens at `http://localhost:6006`.
 | Problem | Solution |
 | --- | --- |
 | The wrong Java or Node.js version is used | Run `mise ls --current`, and put `mise exec --` before the command |
-| `/bin/bash^M: bad interpreter` | The files have Windows line endings. Set `core.autocrlf` to `input` and clone again |
+| `/bin/bash^M: bad interpreter` or `set: illegal option -` | An old checkout has Windows line endings. Commit or stash your changes, then run `git rm --cached -r -q . && git reset --hard` |
+| `bind source path does not exist: …/.dev/mail` | Run `sh deploy/mail/certificates.sh` |
+| A test email fails with an invalid certificate after a month | The test certificate is valid for 30 days. Run `sh deploy/mail/certificates.sh`, then `docker compose up -d --force-recreate mailpit`, and restart the worker |
 | Gradle cannot download a dependency, for example with status 429 | The package repository refused the request. Wait a moment and run the command again |
 | `Build @taskmigo/authorization before packaging the web application.` | Run `pnpm build:authorization` in `client/` |
-| Port 5432, 6379, 8080 or 3000 is already in use | Stop the other program that uses it |
+| Port 1025, 3000, 5432, 5672, 6379, 8025, 8080, 8081 or 8082 is already in use | Stop the other program that uses it |
 | The server reports a schema validation error | Run the migration again. If that does not help, run `docker compose down -v` first |
 | The web interface stops with a configuration error | A value in `.env.local` is missing or invalid. The error names it |
 | Sign-in fails with `invalid_client` or a redirect error | `TASKMIGO_AUTH_CLIENT_SECRET` must equal `TM_BROWSER_CLIENT_SECRET`, and `TM_BROWSER_HOST_NAME` must be `http://localhost:3000`. Correct them and run the migration again |

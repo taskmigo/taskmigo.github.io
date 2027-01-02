@@ -70,6 +70,7 @@ const guides = [
       ['guide', 'Get started'],
       ['guide/tickets', 'Work with tickets'],
       ['guide/organizations', 'Work in several organizations'],
+      ['guide/projects', 'Projects'],
       ['guide/filter-expressions', 'Filter expressions'],
       ['guide/ticket-types', 'Ticket types and templates'],
     ],
@@ -81,6 +82,7 @@ const guides = [
       ['self-hosting', 'Before you install'],
       ['self-hosting/install', 'Install on Kubernetes'],
       ['self-hosting/redis', 'Connect Redis'],
+      ['self-hosting/rabbitmq', 'Connect RabbitMQ'],
       ['self-hosting/troubleshooting', 'Troubleshooting'],
     ],
   },
@@ -123,7 +125,7 @@ function Home() {
             </h1>
             <p className="mt-6 max-w-[46ch] text-lg leading-relaxed text-fd-muted-foreground">
               Taskmigo is a self-hosted workspace for your team's tickets. You decide what they record, you can find
-              exactly the ones you need, and each of your organizations keeps its own.
+              exactly the ones you need, and each of your organizations keeps its own or shares a project.
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
               <DocsLink
