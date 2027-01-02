@@ -1,0 +1,89 @@
+---
+title: Projects
+description: Give a piece of work its own tickets and members, and share it between organizations.
+---
+
+A Project has its own tickets, ticket types, ticket fields, members and access. A new one starts empty, and nothing is copied from its organization. Work of an organization does not need a Project.
+
+Organization Administrators and System Operators manage the Projects of an organization. Managing a Project gives no access to the work in it.
+
+## Create a Project
+
+Select the organization, then open **Projects**.
+
+<Screenshot src="/images/v0/projects" alt="The Projects of an organization with an open invitation" />
+
+1. Choose **New project**.
+2. Enter a **Name** and check the **Key**. It cannot be changed after creation.
+3. Under **Administrators**, choose at least one active person. You are suggested.
+4. Choose **Create project**.
+
+<Screenshot src="/images/v0/project-create" alt="The New project dialog with name, key and administrators" />
+
+The people you name get the **Project Administrator** role there. Only they can open the Project, apart from System Operators. If you may not list **Users**, name an administrator by their exact username.
+
+## Work in a Project
+
+Choose the Project in the switcher at the top of the sidebar. It is listed below its organization.
+
+<Screenshot src="/images/v0/project-switcher" alt="The switcher with a Project listed below its organization" />
+
+The sidebar then shows its **Tickets**, **Members** and **Project settings**. Tickets work [as in an organization](/docs/v0/guide/tickets). Create the [ticket fields](/docs/v0/guide/ticket-fields) and [ticket types](/docs/v0/guide/ticket-types) under **Project settings** first, because the Project has none.
+
+## Give people access
+
+The workspace has no screens for the groups, roles and access rules of a Project yet ([issue 703](https://github.com/taskmigo/taskmigo/issues/703)). Apart from the administrators named at creation, access is given through the API. See [access in a Project](/docs/v0/developers/access-policies#access-in-a-project).
+
+## Record the members
+
+Open **Members** to record who belongs to the Project. Project Administrators and System Operators can do this. A membership gives no access, and access does not make someone a member.
+
+<Screenshot src="/images/v0/project-members" alt="The members of a Project and the organizations that they represent" />
+
+Choose **Add person**, then **Add membership** on the person's page. Memberships have dates that follow the same rules as [those of an organization](/docs/v0/guide/organization-people#dates).
+
+### Say which organization a member works for
+
+In a shared Project, a member can represent one or several of the organizations that take part, or none. Nothing sets this by itself, and it gives no access.
+
+<Screenshot src="/images/v0/project-person-representations" alt="A member's memberships and the organizations that the member represents" />
+
+1. Open the member and choose **Add representation**.
+2. Choose the **Organization** and the dates. One membership has to cover all these days.
+
+Ending a membership ends or shortens its representations. When an organization leaves the Project, its representations end that day.
+
+## Share a Project
+
+A Project can belong to several organizations. Its tickets, members and access stay one and the same; nothing is copied.
+
+| Role | Can do |
+| --- | --- |
+| **Owner** | Rename, archive, invite, and remove contributors. The organization that created the Project is its first owner |
+| **Contributor** | Take part, and leave |
+
+Taking part gives nobody access in the Project.
+
+### Invite an organization
+
+1. In **Projects**, open the actions of the Project and choose **Organizations**.
+2. Enter the exact **Organization key** and choose the **Role**.
+3. Choose **Invite organization**.
+
+<Screenshot src="/images/v0/project-organizations" alt="The organizations of a Project and the form to invite another one" />
+
+The invited organization answers with **Accept** or **Decline** at the top of its **Projects** page. It cannot accept if it already takes part in another Project with the same key. If you manage the Projects of both organizations, the other one takes part at once.
+
+### Leave or remove
+
+- **Leave** ends the participation of your own organization. An owner can **Remove** a contributor, but not another owner.
+- **Make contributor** gives up your organization's ownership. Only another owner can invite it to own the Project again.
+- A Project keeps at least one owner that is not archived. To hand it over, invite the new owner first, then leave.
+
+Members and their access stay until a Project administrator changes them.
+
+## Rename, archive and history
+
+Owners open the actions of a Project in **Projects**. **Rename** changes the name, not the key. **View history** shows who changed the name, the status and the organizations.
+
+**Archive** makes the Project read-only, and **Restore** makes it editable again. A Project whose owners are all archived organizations is read-only too. Projects cannot be deleted.

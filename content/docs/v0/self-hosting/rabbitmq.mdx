@@ -1,0 +1,65 @@
+---
+title: Connect RabbitMQ
+description: Requirements, permissions, encrypted connections and what happens during an outage.
+---
+
+The web and worker applications use RabbitMQ to hand over background work, which today is [email](/docs/v0/self-hosting/email). They do not start without it, even if you never send email. The migration and the client do not use it.
+
+## Requirements
+
+- **RabbitMQ 4.3 or newer.** Web and worker refuse an older one.
+- A virtual host and a user for Taskmigo.
+- The applications declare their queues themselves. The names start with `taskmigo.email.`.
+
+## Create the virtual host and user
+
+```bash
+rabbitmqctl add_vhost taskmigo
+rabbitmqctl add_user taskmigo 'PASSWORD'
+rabbitmqctl set_permissions -p taskmigo taskmigo '^taskmigo\.email\..*' '^(amq\.default|taskmigo\.email\..*)$' '^taskmigo\.email\..*'
+```
+
+## Settings
+
+```yaml title="values.yaml"
+rabbitmq:
+  host: rabbitmq.example.internal
+  port: 5672
+  virtualHost: taskmigo
+  username: taskmigo
+```
+
+The password is the `rabbitmq-password` key of the [Secret](/docs/v0/self-hosting/install#store-the-passwords). The chart does not render without `rabbitmq.host`.
+
+## Encrypted connection
+
+```yaml title="values.yaml"
+rabbitmq:
+  port: 5671
+  tls:
+    enabled: true
+    # Only for a certificate from a private authority:
+    caSecret: rabbitmq-ca
+```
+
+```bash
+kubectl -n taskmigo create secret generic rabbitmq-ca --from-file=ca.crt=./ca.crt
+```
+
+## When RabbitMQ is unavailable
+
+<Callout type="warn">
+  An outage of RabbitMQ takes the whole of Taskmigo offline, not only email. The web pods are no longer ready, and signed-in pages answer HTTP 503 with "Authentication temporarily unavailable". Run RabbitMQ as reliably as PostgreSQL.
+</Callout>
+
+The pods are not restarted, and they are ready again by themselves once RabbitMQ returns. Work that was stored before the outage is kept.
+
+Web answers `/health/live` and `/health/ready` on port 8081, and the worker on port 8082. The chart uses them for its probes and does not publish them.
+
+## When the pods do not start
+
+Web and worker keep trying an unreachable broker for 60 seconds, then stop. Other problems stop them at once. The end of the log names what to check:
+
+```bash
+kubectl -n taskmigo logs POD_NAME --previous
+```

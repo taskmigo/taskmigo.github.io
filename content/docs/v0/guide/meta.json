@@ -13,6 +13,8 @@
     "ticket-fields",
     "ticket-types",
     "organizations",
+    "organization-people",
+    "projects",
     "people",
     "access",
     "statement-playground",

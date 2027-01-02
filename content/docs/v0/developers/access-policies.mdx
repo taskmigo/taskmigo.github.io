@@ -33,15 +33,15 @@ An access rule is called a statement in the API. A role holds statements, and pe
 
 ## Where a statement belongs and applies
 
-A statement, role or group belongs to the installation, or to one organization. Name the organization with `?organizationId=` when you create or list them; without it you work on the installation's. A role only holds statements and child roles of the same place.
+A statement, role or group belongs to the installation, to one organization or to one Project. Name the organization with `?organizationId=`, and a Project with `&projectId=`, when you create or list them; without either you work on the installation's. A role only holds statements and child roles of the same place.
 
-A statement of an organization counts in that organization only. A statement of the installation can also count elsewhere:
+A statement of an organization or Project counts there only. A statement of the installation can also count elsewhere:
 
 ```json
 "appliesTo": { "kind": "EVERY_ORGANIZATION" }
 ```
 
-The other kinds are `INSTANCE` (the default), `ORGANIZATION` with `organizationId`, `PROJECT` with `organizationId` and `projectId`, `EVERY_PROJECT` and `EVERYWHERE`. Work is always decided in an organization, so a rule of the installation reaches tickets only if it applies there. A condition can name a custom ticket field only when the statement applies to one organization.
+The other kinds are `INSTANCE` (the default), `ORGANIZATION` with `organizationId`, `PROJECT` with `organizationId` and `projectId`, `EVERY_PROJECT` and `EVERYWHERE`. Work is always decided in the organization or Project that owns it, so a rule of the installation reaches tickets only if it applies there. A condition can name a custom ticket field only when the statement applies to one organization.
 
 ## Conditions
 
@@ -117,7 +117,23 @@ Operations on tickets need an allow in both the request and object scope. Ticket
 </Callout>
 
 1. Select the organization and [add each rule](/docs/v0/guide/access#add-an-access-rule-in-an-organization).
-2. [Add a role](/docs/v0/guide/access#view-and-change-roles) with these rules under **Organization roles**.
-3. Give the role to people under [People with access](/docs/v0/guide/access#give-people-access-in-an-organization).
+2. [Add a role](/docs/v0/guide/access#view-and-change-roles) with these rules under **Roles**.
+3. Give the role to people under [People](/docs/v0/guide/access#give-people-access-in-an-organization).
 
 To limit people to their own tickets, change the policy of `team_tickets_read` and `team_tickets_edit` to `object.createdBy == principal.id`.
+
+## Access in a Project
+
+The workspace has no screens for this yet. As a Project Administrator or System Operator, add `?organizationId=ORGANIZATION_ID&projectId=PROJECT_ID` to these operations:
+
+1. [List roles](/docs/v0/developers/api-reference/role/list-roles) to find the identifier of the role, or create a role and its statements as above.
+2. [Replace what a user has](/docs/v0/developers/api-reference/grant/replace-what-a-user-has-in-an-organization-or-project) with the complete lists of roles and groups:
+
+```bash
+curl -X PATCH "https://taskmigo.example/api/v0/grants/users/USER_ID?organizationId=ORGANIZATION_ID&projectId=PROJECT_ID" \
+  -H "Authorization: Bearer $TASKMIGO_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{ "roleIds": ["ROLE_ID"], "groupIds": [] }'
+```
+
+A token for such calls has the [limits of v0](/docs/v0/developers/api#authentication).

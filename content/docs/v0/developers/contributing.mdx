@@ -17,6 +17,8 @@ The [contribution guide](https://github.com/taskmigo/taskmigo/blob/next/CONTRIBU
 Run them one at a time:
 
 ```bash
+# The formatter needs the theme of the client workspace.
+pnpm --dir client install --frozen-lockfile
 pnpm run format:check
 
 # Server. Needs Docker.

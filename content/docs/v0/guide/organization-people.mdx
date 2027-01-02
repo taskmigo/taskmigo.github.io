@@ -1,0 +1,52 @@
+---
+title: Record who is in an organization
+description: Keep memberships and engagements, and look across the organizations below.
+---
+
+The **People** of an organization are everyone with a membership, an engagement, groups or roles there, and every account that the organization [manages](/docs/v0/guide/people#who-manages-an-account). They are not the same as **Users**, which are the accounts of the whole installation.
+
+Select the organization in the switcher, then open **People**. Organization Administrators of it and System Operators can do what this page describes.
+
+<Screenshot src="/images/v0/organization-people" alt="The People list of an organization with membership, engagement, groups and roles" />
+
+## Membership and engagement
+
+| Record | What it says |
+| --- | --- |
+| **Membership** | The person belongs to the organization |
+| **Engagement** | How the person works with it: **Employee**, **Contractor**, **Partner** or **Guest** |
+
+A person can have one without the other, and records in several organizations. Neither gives any access. To let someone do something, [give them groups or roles](/docs/v0/guide/access#give-people-access-in-an-organization). Ending a record does not take access away either.
+
+## Add a person
+
+1. Choose **Add person**.
+2. Pick the person. If you may not list **Users**, enter their exact **Username** and choose **Continue**. Letter case matters.
+3. On the person's page, choose **Add membership** or **Add engagement**.
+
+The account must exist and be active. [Create it](/docs/v0/guide/people#add-a-user) first if it does not.
+
+## Dates
+
+Every record has a start date and, if you want, an end date, which is its last day. Days are counted in UTC. A record is shown as **Upcoming**, **Current** or **Ended**.
+
+- Two memberships of one person never share a day, and neither do two engagements of the same type.
+- **Edit dates** changes a record. **End** gives it an end date.
+- You can **Remove** only a record that has not started. If a record that has started was entered by mistake, end it on its start date.
+- An ended record cannot be reopened. When someone comes back, add a new one.
+
+Deleting the user ends their current records on that day and removes the upcoming ones. Ended records stay.
+
+In an archived organization the records can be read but not changed.
+
+## Look across the organizations below
+
+Open **Directory** to see the people and [Projects](/docs/v0/guide/projects) of the selected organization. Turn on **Include organizations below** to add every organization under it.
+
+<Screenshot src="/images/v0/organization-directory" alt="The Directory with people, whether they belong directly, and where each relationship comes from" />
+
+- The **People** view lists everyone with a current membership, engagement or Project membership, each once. **Direct** means that the membership or engagement is with the organization itself, and **Indirect** that it comes from elsewhere.
+- The **Projects** view lists every Project in which one of these organizations takes part, each once.
+- You only see what you may see in each organization. One that you may not read is left out without a trace.
+
+The directory changes nothing and gives nobody access. Tickets are not part of it.

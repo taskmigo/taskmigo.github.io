@@ -3,9 +3,13 @@ title: Troubleshooting
 description: Find the cause when installing or signing in fails.
 ---
 
+## The web or worker pods keep restarting
+
+They usually cannot use RabbitMQ. Read [when the pods do not start](/docs/v0/self-hosting/rabbitmq#when-the-pods-do-not-start).
+
 ## Signing in answers HTTP 503
 
-The applications cannot use Redis. Run these checks from the network of the pods, because Sentinels often announce an address that only their own network can reach.
+The applications cannot use Redis, or the web pods are not ready because [RabbitMQ is unavailable](/docs/v0/self-hosting/rabbitmq#when-rabbitmq-is-unavailable). For Redis, run these checks from the network of the pods, because Sentinels often announce an address that only their own network can reach.
 
 | Check | Expected result |
 | --- | --- |
@@ -41,6 +45,10 @@ The client closed an idle connection that the proxy tried to reuse. Raise `clien
 ## The system password in the Secret does not work
 
 `system-user-password` is only the first password. Changing the Secret later does not change the account.
+
+## A test email fails
+
+The **Email** page shows the reason and what to check. See [Send a test](/docs/v0/self-hosting/email#send-a-test).
 
 ## Report a problem
 

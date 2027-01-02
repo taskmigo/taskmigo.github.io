@@ -1,6 +1,6 @@
 ---
 title: Work in several organizations
-description: Keep the tickets of different companies or teams apart, and arrange them in a hierarchy.
+description: Keep the work of different companies or teams apart, and arrange them in a hierarchy.
 ---
 
 An organization is a company, a subsidiary or a team that owns its own work. Every installation starts with one, the **Default Organization**. If one is enough for you, you can ignore the rest of this page.
@@ -10,24 +10,29 @@ An organization is a company, a subsidiary or a team that owns its own work. Eve
 - Its tickets, with their discussions and history
 - Its ticket types, templates and ticket fields
 - Its groups, roles and access rules, and who has them
+- [Who is in it](/docs/v0/guide/organization-people)
 
 A new organization starts without ticket fields, ticket types and tickets. Two organizations can use the same field or type key for different things.
 
-Accounts, passwords, account settings, **People**, the ACL log and the system configuration are shared by the whole installation.
+Accounts, passwords, account settings, the ACL log and the system configuration are shared by the whole installation.
 
-Organizations can be arranged under each other, up to five levels. The hierarchy only describes how they relate. Nothing is passed down: not tickets, not fields and not access. Being an administrator of a parent gives you nothing in the organizations below it.
+Organizations can be arranged under each other, up to five levels. The hierarchy only describes how they relate. Nothing is passed down: not tickets, not fields and not access. Being an administrator of a parent gives you nothing in the organizations below it. The [Directory](/docs/v0/guide/organization-people#look-across-the-organizations-below) can show the people and Projects below, if you may see them there.
+
+Work that several organizations share belongs in a [Project](/docs/v0/guide/projects).
 
 ## Switch the organization
 
-<Screenshot src="/images/v0/organization-switcher" alt="The list of organizations that can be switched to" />
+<Screenshot src="/images/v0/organization-switcher" alt="The switcher with Instance administration and the list of organizations" />
 
-When you can open more than one active organization, the sidebar shows the selected one above the other destinations. Select it to open **Switch organization**, then search by name or key, or pick from the list. Its tickets open.
+The top of the sidebar names where you are: an organization, a Project or **Instance administration**. Select it to open **Switch organization**, then search by name or key, or pick from the list. Choosing an organization opens its tickets. The switcher appears only when there is somewhere else to go.
 
-The address of a page for tickets, ticket types or ticket fields names the organization, so a link you copy opens the same one. Pages such as **People** and **Settings** belong to no organization and keep your last choice until you reload them.
+**Instance administration** holds what belongs to the whole installation: **Users**, **Global groups**, **Global roles**, **Organizations** and **System settings**.
+
+The address of a page names the organization or Project, so a link you copy opens the same one.
 
 ## Create an organization
 
-Administrators and System Operators of the installation manage organizations. Open **Settings**, then **Organizations**.
+Administrators and System Operators of the installation manage organizations. In **Instance administration**, open **Organizations**.
 
 <Screenshot src="/images/v0/organizations" alt="The organizations as an indented list with key and status" />
 

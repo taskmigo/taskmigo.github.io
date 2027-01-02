@@ -31,9 +31,18 @@ curl "https://taskmigo.example/api/v0/tickets?organizationId=ORGANIZATION_ID" \
   -H "Authorization: Bearer $TASKMIGO_TOKEN"
 ```
 
-Without it, tickets, ticket types and ticket fields mean the default organization. Groups, roles, statements and the other operations about access mean the installation. Find the organizations you can open with [the signed-in user's list](/docs/v0/developers/api-reference/organization/list-the-organizations-that-the-signed-in-user-can-open-including-archived-ones).
+Without it, tickets, ticket types and ticket fields mean the default organization. Groups, roles, statements and the other operations about access mean the installation.
 
-An unknown organization and one you have no access to both answer 403. A change of work in an archived organization answers 409.
+To work in a [Project](/docs/v0/guide/projects), add `projectId` together with `organizationId`, naming an organization that takes part in it:
+
+```bash
+curl "https://taskmigo.example/api/v0/tickets?organizationId=ORGANIZATION_ID&projectId=PROJECT_ID" \
+  -H "Authorization: Bearer $TASKMIGO_TOKEN"
+```
+
+[List your Projects](/docs/v0/developers/api-reference/project/list-the-projects-that-the-signed-in-user-can-open-including-archived-ones) to find the identifiers. Find the organizations you can open with [the signed-in user's list](/docs/v0/developers/api-reference/organization/list-the-organizations-that-the-signed-in-user-can-open-including-archived-ones).
+
+An unknown organization or Project and one you have no access to both answer 403. A change of work in an archived organization or Project answers 409.
 
 ## Write addresses exactly
 
