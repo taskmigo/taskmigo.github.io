@@ -203,3 +203,11 @@ The installation also contains an account called `admin` with the Administrator 
 
 </Step>
 </Steps>
+
+## Move from sandbox to production
+
+1. Create `taskmigo-signing-key` as described under [Store the passwords](#store-the-passwords).
+2. Change `values.yaml` to the production settings.
+3. Run the [install command](#install) again.
+
+Everyone signs in again once, because the new Redis does not know their sign-ins.
